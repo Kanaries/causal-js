@@ -160,7 +160,7 @@ const statisticalFailure = {
 type MethodDetails = Pick<AgentMethodMetadata, "summary" | "assumptions" | "preconditions" | "notRecommendedWhen" | "alternatives" | "costProfile" | "limitations"> & { failureModes?: AgentMethodMetadata["failureModes"] };
 const details: Record<string, MethodDetails> = {
   pc: {
-    summary: "Constraint-based CPDAG discovery: stable skeleton search, all uc-rule/uc-priority collider variants, Meek rules, background knowledge, and Fisher-Z / chi-square / G-square / KCI tests.",
+    summary: "Constraint-based CPDAG discovery: stable skeleton search, all uc-rule/uc-priority collider variants, Meek rules, background knowledge, and Fisher-Z / chi-square / G-square / KCI / mixed DG-LRT tests.",
     preconditions: [...shapePreconditions, "Bind ciTest to data; alpha must lie strictly between 0 and 1, and ucRule/ucPriority must be compatible."],
     assumptions: [...ciAssumptions, "No unmeasured common causes or selection bias among the modeled variables."],
     notRecommendedWhen: ["Latent common causes are plausible; consider FCI.", "Dense high-dimensional graphs make conditioning-set enumeration expensive."],

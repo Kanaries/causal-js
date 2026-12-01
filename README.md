@@ -273,7 +273,7 @@ All 11 discovery algorithms run portably in **Node.js and browsers** with zero P
 | **ANM** | `anm()` | Pairwise functional | Pairwise causal direction evidence (`x -> y` vs `y -> x`) | CPU |
 
 **Included Statistical Primitives**:
-- **Conditional Independence (CI) Tests**: `FisherZTest`, `ChiSquareTest`, `GSquareTest`, `KciTest` (unconditional & conditional kernel independence), `MvFisherZTest`, `DSeparationTest`.
+- **Conditional Independence (CI) Tests**: `FisherZTest`, `ChiSquareTest`, `GSquareTest`, `KciTest` (unconditional & conditional kernel independence), `MvFisherZTest`, `DSeparationTest`, and [`DegenerateGaussianLrt` for mixed tables](docs/wiki/Mixed-Data-Test.md).
 - **Local Score Functions**: `GaussianBicScore`, `BDeuScore`.
 
 ---

@@ -4,6 +4,7 @@ import {
   classifyEdge,
   DenseMatrix,
   EDGE_ENDPOINT,
+  DegenerateGaussianLrt,
   FisherZTest,
   GRAPH_EDGE_PATTERN,
   GRAPH_KIND,
@@ -612,6 +613,9 @@ function rebuildCiTest(
   }
   // Rebuild with the original options; the generic constructor fallback
   // below would silently drop them.
+  if (ciTest instanceof DegenerateGaussianLrt) {
+    return new DegenerateGaussianLrt(data, ciTest.options);
+  }
   if (ciTest instanceof KciTest) {
     return new KciTest(data, ciTest.options);
   }

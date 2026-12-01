@@ -1,5 +1,6 @@
 import {
   ChiSquareTest,
+  DegenerateGaussianLrt,
   FisherZTest,
   GSquareTest,
   NODE_TYPE,
@@ -44,6 +45,7 @@ export function ciImplementation(test: ConditionalIndependenceTest | undefined):
   if (constructor === FisherZTest && method === FisherZTest.prototype.test) return "fisher-z";
   if (constructor === ChiSquareTest && method === ChiSquareTest.prototype.test) return "chi-square";
   if (constructor === GSquareTest && method === GSquareTest.prototype.test) return "g-square";
+  if (constructor === DegenerateGaussianLrt && method === DegenerateGaussianLrt.prototype.test) return "dg-lrt";
   return "custom";
 }
 
@@ -108,6 +110,11 @@ export function discoveryConfiguration(
     } else if (key === "ciTest") {
       const implementation = ciImplementation(value as ConditionalIndependenceTest);
       config["options.ciTest"] = implementation;
+      if (implementation === "dg-lrt") {
+        const mixed = value as DegenerateGaussianLrt;
+        config["options.ciTest.columnTypes"] = JSON.stringify(mixed.options.columnTypes);
+        config["options.ciTest.minCategoryCount"] = mixed.options.minCategoryCount;
+      }
       if (implementation === "custom") config.customImplementation = true;
     } else if (key === "nodeLabels" && Array.isArray(value) && value.every((label) => typeof label === "string")) {
       config["options.nodeLabels"] = JSON.stringify(value);

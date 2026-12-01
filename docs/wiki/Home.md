@@ -52,6 +52,7 @@ Save the JavaScript block from any method page as an `.mjs` file in that directo
 | [Missing-value Fisher-Z](https://github.com/Kanaries/causal-js/wiki/Missing-Value-Fisher-Z-Test) | `MvFisherZTest` | Apply Fisher-Z after test-wise deletion of missing rows. |
 | [Pearson chi-square test](https://github.com/Kanaries/causal-js/wiki/Pearson-Chi-Square-Test) | `ChiSquareTest` | Compare observed and expected categorical counts within strata. |
 | [G-square test](https://github.com/Kanaries/causal-js/wiki/G-Square-Test) | `GSquareTest` | Test categorical independence using a likelihood ratio. |
+| [Mixed data test](https://github.com/Kanaries/causal-js/wiki/Mixed-Data-Test) | `DegenerateGaussianLrt` | Test mixed nominal and continuous measurements using an explicit column schema. |
 | [Kernel conditional independence](https://github.com/Kanaries/causal-js/wiki/Kernel-Conditional-Independence-Test) | `KciTest` | Test for nonlinear independence with a kernel method. |
 | [HSIC independence test](https://github.com/Kanaries/causal-js/wiki/HSIC-Test) | `hsicGammaPValue()` | Test unconditional dependence between paired samples with Gaussian kernels. |
 | [D-separation](https://github.com/Kanaries/causal-js/wiki/D-Separation) | `DSeparationTest` | Query the independence implied by a known DAG. |

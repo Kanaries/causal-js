@@ -30,6 +30,7 @@
 - [Missing-value Fisher-Z](https://github.com/Kanaries/causal-js/wiki/Missing-Value-Fisher-Z-Test)
 - [Pearson chi-square test](https://github.com/Kanaries/causal-js/wiki/Pearson-Chi-Square-Test)
 - [G-square test](https://github.com/Kanaries/causal-js/wiki/G-Square-Test)
+- [Mixed data test](https://github.com/Kanaries/causal-js/wiki/Mixed-Data-Test)
 - [Kernel conditional independence](https://github.com/Kanaries/causal-js/wiki/Kernel-Conditional-Independence-Test)
 - [HSIC independence test](https://github.com/Kanaries/causal-js/wiki/HSIC-Test)
 - [D-separation](https://github.com/Kanaries/causal-js/wiki/D-Separation)

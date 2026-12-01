@@ -6,6 +6,7 @@ export * from "./errors";
 export * from "./graph";
 export * from "./kernel-independence";
 export * from "./math-utils";
+export * from "./mixed-ci";
 export * from "./runtime";
 export * from "./score";
 export * from "./stats";
