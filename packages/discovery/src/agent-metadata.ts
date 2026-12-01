@@ -44,6 +44,7 @@ const fciProperties = {
 } satisfies OptionProperties<FciOptions>;
 const gesProperties = {
   data, score, nodeLabels,
+  engine: { type: "string", enum: ["ges", "fges"], default: "ges", description: "Exhaustive or incrementally cached search over the same GES operators." },
   maxParents: { type: "integer", minimum: 0, description: "Maximum size of the parent set after an insertion. When omitted, GES prunes targets with more than data.columns / 2 directed parents." }
 } satisfies OptionProperties<GesOptions>;
 const exactProperties = {

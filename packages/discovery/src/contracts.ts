@@ -32,6 +32,8 @@ export interface FciOptions {
 }
 
 export interface GesOptions {
+  /** The default ges engine scans every pair. fges reuses locally valid candidates between steps. */
+  engine?: "ges" | "fges";
   data: NumericMatrix;
   score: LocalScoreFunction;
   nodeLabels?: readonly string[];

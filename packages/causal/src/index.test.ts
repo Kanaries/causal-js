@@ -2,6 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import {
   DenseMatrix,
+  GaussianBicScore,
+  discoverGraph,
+  ges,
   anm,
   getIdentificationBackendDescriptor,
   identifyEffect,
@@ -30,6 +33,15 @@ describe("@kanaries/causal facade", () => {
     expect(getIdentificationBackendDescriptor("dag-first-mvp").label).toBe("DAG-First MVP");
     expect(getIdentificationBackendDescriptor("dag-backdoor-only").label).toBe("DAG Backdoor Only");
     expect(typeof runIdentificationBackend).toBe("function");
+  });
+
+  it("runs the FGES engine through discovery and records the selected configuration", () => {
+    const data = new DenseMatrix([[0, 0], [1, 1], [2, 3], [3, 5]]);
+    const options = { data, score: new GaussianBicScore(data), engine: "fges" as const };
+    const result = discoverGraph({ algorithm: "ges", options });
+    expect(result.primaryGraphField).toBe("cpdag");
+    expect(result.graph).toEqual(ges(options).cpdag);
+    expect(result.agent.provenance.configuration["options.engine"]).toBe("fges");
   });
 
   it("re-exports the node facade", () => {

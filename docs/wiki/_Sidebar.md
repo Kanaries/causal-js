@@ -8,6 +8,7 @@
 - [CD-NOD](https://github.com/Kanaries/causal-js/wiki/CD-NOD-Algorithm)
 - [PCMCI+](https://github.com/Kanaries/causal-js/wiki/PCMCIplus-Algorithm)
 - [GES](https://github.com/Kanaries/causal-js/wiki/GES-Algorithm)
+- [FGES engine](https://github.com/Kanaries/causal-js/wiki/FGES-Algorithm)
 - [ExactSearch](https://github.com/Kanaries/causal-js/wiki/ExactSearch-Algorithm)
 - [GRaSP](https://github.com/Kanaries/causal-js/wiki/GRaSP-Algorithm)
 - [GIN](https://github.com/Kanaries/causal-js/wiki/GIN-Algorithm)

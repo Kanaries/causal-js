@@ -79,7 +79,7 @@ export function discoveryConfiguration(
     pc: { alpha: 0.05, stable: true, ucRule: 0, ucPriority: 2, backgroundKnowledge: "none" },
     mvpc: { alpha: 0.05, stable: true, ucRule: 0, ucPriority: 2, correction: "mvcrtn-fisher-z", randomSeed: 1, backgroundKnowledge: "none" },
     fci: { alpha: 0.05, stable: true, depth: -1, maxPathLength: -1, backgroundKnowledge: "none" },
-    ges: { maxParents: input.options.data.columns / 2 },
+    ges: { engine: "ges", maxParents: input.options.data.columns / 2 },
     cdnod: { alpha: 0.05, stable: true, ucRule: 0, ucPriority: 2, contextLabel: "C", backgroundKnowledge: "none" },
     "exact-search": { maxParents: input.options.data.columns, searchMethod: "astar", usePathExtension: true, useKCycleHeuristic: false, kCycleK: 3, superGraph: "complete", includeGraph: "empty" },
     grasp: { depth: 3, randomSeed: null, verbose: false },

@@ -265,7 +265,7 @@ All 13 discovery algorithms run portably in **Node.js and browsers** with zero P
 | **MVPC** | `mvpc()` | Constraint-based | Discovery under missing data (`MvFisherZTest`) | CPU |
 | **FCI** | `fci()` | Constraint-based | PAG discovery allowing latent confounders & selection bias | Node & Web |
 | **CD-NOD** | `cdnod()` | Constraint-based | Nonstationary or multi-domain / heterogeneous data | Node & Web |
-| **GES** | `ges()` | Score-based | Greedy Equivalence Search (`GaussianBicScore`, `BDeuScore`) | Node & Web |
+| **GES** | `ges()` | Score-based | Greedy Equivalence Search with Gaussian BIC or BDeu. Select [FGES](docs/wiki/FGES-Algorithm.md) with `engine: "fges"` to reuse candidates on sparse tables. | Node & Web |
 | **ExactSearch** | `exactSearch()` | Score-based | Globally optimal DAG search via DP or A* (small/medium graphs) | CPU |
 | **GRaSP** | `grasp()` | Permutation-based | Relaxed faithfulness causal order / CPDAG search | CPU |
 | **GIN** | `gin()` | Latent-variable | Linear non-Gaussian latent cluster discovery (`hsic` / `kci`) | CPU |
