@@ -15,3 +15,4 @@ export * from "./mvpc";
 export * from "./pc";
 export * from "./pc-worker";
 export * from "./rcd";
+export * from "./pcmci-plus";

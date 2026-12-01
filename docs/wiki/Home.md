@@ -24,6 +24,7 @@ Save the JavaScript block from any method page as an `.mjs` file in that directo
 | [MVPC](https://github.com/Kanaries/causal-js/wiki/MVPC-Algorithm) | `mvpc()` | Discover a graph with missing numeric values and an optional missingness correction. |
 | [FCI](https://github.com/Kanaries/causal-js/wiki/FCI-Algorithm) | `fci()` | Learn a PAG when latent confounding or selection bias is plausible. |
 | [CD-NOD](https://github.com/Kanaries/causal-js/wiki/CD-NOD-Algorithm) | `cdnod()` | Use context variables in a constraint-based search across environments. |
+| [PCMCI+](https://github.com/Kanaries/causal-js/wiki/PCMCIplus-Algorithm) | `pcmciPlus()` | Discover lagged and contemporaneous links in a regularly sampled time series. |
 | [GES](https://github.com/Kanaries/causal-js/wiki/GES-Algorithm) | `ges()` | Greedily improve a decomposable score over Markov equivalence classes. |
 | [ExactSearch](https://github.com/Kanaries/causal-js/wiki/ExactSearch-Algorithm) | `exactSearch()` | Find a score-optimal DAG with dynamic programming or A*. |
 | [GRaSP](https://github.com/Kanaries/causal-js/wiki/GRaSP-Algorithm) | `grasp()` | Search variable orders for a sparse independence map. |

@@ -6,6 +6,7 @@
 - [MVPC](https://github.com/Kanaries/causal-js/wiki/MVPC-Algorithm)
 - [FCI](https://github.com/Kanaries/causal-js/wiki/FCI-Algorithm)
 - [CD-NOD](https://github.com/Kanaries/causal-js/wiki/CD-NOD-Algorithm)
+- [PCMCI+](https://github.com/Kanaries/causal-js/wiki/PCMCIplus-Algorithm)
 - [GES](https://github.com/Kanaries/causal-js/wiki/GES-Algorithm)
 - [ExactSearch](https://github.com/Kanaries/causal-js/wiki/ExactSearch-Algorithm)
 - [GRaSP](https://github.com/Kanaries/causal-js/wiki/GRaSP-Algorithm)
