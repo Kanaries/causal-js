@@ -4,6 +4,7 @@ export * from "./anm";
 export * from "./camuv";
 export * from "./cdnod";
 export * from "./contracts";
+export * from "./direct-lingam";
 export * from "./exact-search";
 export * from "./fci";
 export * from "./ges";

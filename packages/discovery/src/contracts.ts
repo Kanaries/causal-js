@@ -117,6 +117,18 @@ export interface CamuvOptions {
   ridgePenalty?: number;
 }
 
+export interface DirectLingamOptions {
+  data: NumericMatrix;
+  nodeLabels?: readonly string[];
+}
+
+export interface DirectLingamResult extends AlgorithmResult {
+  /** Column indices in estimated cause-to-effect order. */
+  causalOrder: number[];
+  /** Original-unit structural coefficients indexed by [child][parent]. */
+  adjacencyMatrix: number[][];
+}
+
 export interface RcdOptions {
   data: NumericMatrix;
   nodeLabels?: readonly string[];

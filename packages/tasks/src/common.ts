@@ -30,6 +30,7 @@ import {
   mvpc,
   pc,
   rcd,
+  directLingam,
   type CamuvOptions,
   type CdnodOptions,
   type ExactSearchOptions,
@@ -68,7 +69,8 @@ const discoveryDefinitions = {
   grasp: { fn: grasp, defaultGraphField: "cpdag" },
   gin: { fn: gin, defaultGraphField: "graph" },
   "cam-uv": { fn: camuv, defaultGraphField: "graph" },
-  rcd: { fn: rcd, defaultGraphField: "graph" }
+  rcd: { fn: rcd, defaultGraphField: "graph" },
+  "direct-lingam": { fn: directLingam, defaultGraphField: "graph" }
 } satisfies {
   [Algorithm in DiscoveryAlgorithmId]: DiscoveryDefinition<
     DiscoveryOptionsByAlgorithm[Algorithm],
@@ -585,6 +587,8 @@ export function rebuildDiscoveryOptions(
           data: resampledData
         }
       };
+    case "direct-lingam":
+      return { ...original, options: { ...original.options, data: resampledData } };
     case "rcd":
       return {
         ...original,

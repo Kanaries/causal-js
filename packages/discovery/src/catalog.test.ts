@@ -20,7 +20,8 @@ describe("algorithmCatalog", () => {
       "grasp",
       "gin",
       "cam-uv",
-      "rcd"
+      "rcd",
+      "direct-lingam"
     ]) {
       expect(ids, `catalog is missing ${id}`).toContain(id);
     }
