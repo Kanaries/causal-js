@@ -1,5 +1,7 @@
 # causal.js
 
+![causal.js — @kanaries/causal](https://github.com/user-attachments/assets/74cf9871-5501-4cfe-8e80-8f7644159baa)
+
 [![npm version](https://img.shields.io/npm/v/%40kanaries%2Fcausal)](https://www.npmjs.com/package/@kanaries/causal)
 [![npm downloads](https://img.shields.io/npm/dm/%40kanaries%2Fcausal)](https://www.npmjs.com/package/@kanaries/causal)
 [![CI](https://github.com/Kanaries/causal-js/actions/workflows/ci.yml/badge.svg)](https://github.com/Kanaries/causal-js/actions/workflows/ci.yml)
