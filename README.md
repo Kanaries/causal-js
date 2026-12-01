@@ -380,6 +380,7 @@ Yes. You can inspect method assumptions, preconditions, and schemas via `describ
 
 | Guide | Description |
 | --- | --- |
+| [Method guides on GitHub Wiki](https://github.com/Kanaries/causal-js/wiki) | Algorithm principles, assumptions, result fields, and runnable examples |
 | [Task Workflow Index](docs/tasks/index.md) | Overview of the DAG-first workflow and result boundaries |
 | [End-to-End Workflow](docs/tasks/end-to-end-workflow.md) | Runnable discovery-to-estimation walkthrough |
 | [Complete ID & ADMG Bows](docs/tasks/id-identification.md) | Symbolic identification on DAGs & ADMGs and expression AST contract |
