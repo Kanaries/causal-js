@@ -14,6 +14,7 @@
 - [GIN](https://github.com/Kanaries/causal-js/wiki/GIN-Algorithm)
 - [CAM-UV](https://github.com/Kanaries/causal-js/wiki/CAM-UV-Algorithm)
 - [GIES](https://github.com/Kanaries/causal-js/wiki/GIES-Algorithm)
+- [Neural discovery in Node.js](https://github.com/Kanaries/causal-js/wiki/Neural-Discovery)
 - [Linear NOTEARS](https://github.com/Kanaries/causal-js/wiki/NOTEARS-Algorithm)
 - [DirectLiNGAM](https://github.com/Kanaries/causal-js/wiki/DirectLiNGAM-Algorithm)
 - [RCD](https://github.com/Kanaries/causal-js/wiki/RCD-Algorithm)

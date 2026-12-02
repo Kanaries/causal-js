@@ -1,5 +1,11 @@
 # Changelog
 
+## 0.4.0
+
+- Added DG-LRT for mixed tables, DirectLiNGAM, PCMCI+, and the incremental FGES engine.
+- Added GIES for known perfect interventions and linear NOTEARS on CPU in Node and browsers.
+- Added optional local PyTorch discovery through the Node entry point for NOTEARS-MLP, GraN-DAG, DAG-GNN, CGNN, and SAM. CGNN accepts a supplied undirected skeleton.
+
 ## 0.3.0
 
 ### Added

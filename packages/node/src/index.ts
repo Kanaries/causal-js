@@ -31,6 +31,7 @@ export * from "@causal-js/tasks";
 export * from "./adapters/pc-worker";
 export * from "./worker-bridge";
 export * from "./workers/pc-worker-entry";
+export * from "./neural/discovery";
 export { createStatsPaiAdapter, estimateEffect } from "./python/adapter";
 export { describeEstimationMethod, listEstimationMethods, ESTIMATION_METHODS, STATSPAI_SUPPORTED_VERSION } from "./python/methods";
 export { PythonAdapterError } from "./python/transport";

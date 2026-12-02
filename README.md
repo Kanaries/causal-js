@@ -256,7 +256,7 @@ console.log(isWebAlgorithmSupported("pc"));
 
 ## Supported Algorithms
 
-All supported discovery algorithms run portably in **Node.js and browsers** with zero Python dependencies.
+The 15 portable discovery algorithms run in **Node.js and browsers** with zero Python dependencies.
 
 | Algorithm | Function | Family | Best For / Assumptions | Worker Support |
 | --- | --- | --- | --- | --- |
@@ -271,6 +271,7 @@ All supported discovery algorithms run portably in **Node.js and browsers** with
 | **GIN** | `gin()` | Latent-variable | Linear non-Gaussian latent cluster discovery (`hsic` / `kci`) | CPU |
 | **CAM-UV** | `camuv()` | Functional (nonlinear) | Nonlinear additive causal discovery with unobserved variables | CPU |
 | [**GIES**](docs/wiki/GIES-Algorithm.md) | `gies()` | Interventional, score-based | Interventional essential graph for known perfect intervention targets | CPU |
+| [**Neural discovery**](docs/wiki/Neural-Discovery.md) | `discoverNeuralGraph()` | Optional Node/PyTorch | NOTEARS-MLP, GraN-DAG, DAG-GNN, CGNN (given skeleton), SAM | CPU / CUDA |
 | [**Linear NOTEARS**](docs/wiki/NOTEARS-Algorithm.md) | `notears()` | Continuous optimization | Sparse weighted DAG for continuous linear data | CPU |
 | [**DirectLiNGAM**](docs/wiki/DirectLiNGAM-Algorithm.md) | `directLingam()` | Functional | Weighted DAG for causally sufficient linear non-Gaussian data | CPU |
 | **RCD** | `rcd()` | Functional (LiNGAM) | Linear non-Gaussian discovery with latent confounders | CPU |
@@ -364,7 +365,7 @@ For full details, see [Release Status & Parity Boundaries](docs/v1-status.md), [
 ## Frequently Asked Questions
 
 ### Can I run causal discovery in the browser without Python?
-Yes. The root `@kanaries/causal` and browser `@kanaries/causal/web` entry points are 100% JavaScript/TypeScript with zero Python or native binary dependencies. All supported discovery algorithms, conditional independence tests, graph primitives, and symbolic identification (including complete ID) run directly in the browser or Web Workers.
+Yes. The root `@kanaries/causal` and browser `@kanaries/causal/web` entry points are 100% JavaScript/TypeScript with zero Python or native binary dependencies. The 15 portable discovery algorithms, conditional independence tests, graph primitives, and symbolic identification (including complete ID) run directly in the browser or Web Workers.
 
 ### How does `causal.js` compare to Python's `causal-learn` and `DoWhy`?
 `causal.js` implements many of the core discovery algorithms popularized by `causal-learn` (`PC`, `MVPC`, `FCI`, `CD-NOD`, `GES`, `ExactSearch`, `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `ANM`), adds time-series discovery with `PCMCI+`, and provides a `DoWhy`-style structural workflow (discovery → adjustment/identification → falsification → stability) natively in TypeScript, plus Shpitser–Pearl complete ID for ADMGs and structured AI-agent contracts. Unlike `DoWhy`, `causal.js` keeps its core pure JavaScript/TypeScript and scopes numerical estimation to an explicit, opt-in Node.js StatsPAI adapter.

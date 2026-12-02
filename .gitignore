@@ -32,6 +32,7 @@ yarn-error.log*
 coverage/
 
 # Cache
+__pycache__/
 .cache/
 .eslintcache
 *.tsbuildinfo
