@@ -2,7 +2,7 @@ import type { AgentMethodMetadata, KciUnconditionalTestOptions } from "@causal-j
 
 import type { AnmOptions } from "./anm";
 import type {
-  CamuvOptions, CdnodOptions, ExactSearchOptions, FciOptions, GesOptions,
+  CamuvOptions, CdnodOptions, DirectLingamOptions, ExactSearchOptions, FciOptions, GesOptions,
   GinOptions, GraspOptions, MvpcOptions, PcOptions, RcdOptions
 } from "./contracts";
 
@@ -44,6 +44,7 @@ const fciProperties = {
 } satisfies OptionProperties<FciOptions>;
 const gesProperties = {
   data, score, nodeLabels,
+  engine: { type: "string", enum: ["ges", "fges"], default: "ges", description: "Exhaustive or incrementally cached search over the same GES operators." },
   maxParents: { type: "integer", minimum: 0, description: "Maximum size of the parent set after an insertion. When omitted, GES prunes targets with more than data.columns / 2 directed parents." }
 } satisfies OptionProperties<GesOptions>;
 const exactProperties = {
@@ -84,6 +85,7 @@ const camuvProperties = {
   polynomialDegree: { type: "integer", minimum: 1, default: 3 },
   ridgePenalty: { type: "number", minimum: 0, default: 0.000001 }
 } satisfies OptionProperties<CamuvOptions>;
+const directLingamProperties = { data, nodeLabels } satisfies OptionProperties<DirectLingamOptions>;
 const rcdProperties = {
   data, nodeLabels, bwMethod,
   maxExplanatoryNum: { type: "integer", minimum: 1, default: 2 },
@@ -126,6 +128,7 @@ const schemas: Record<string, Schema> = {
   grasp: optionsSchema(graspProperties, ["data", "score"]),
   gin: optionsSchema(ginProperties, ["data"]),
   "cam-uv": optionsSchema(camuvProperties, ["data"]),
+  "direct-lingam": optionsSchema(directLingamProperties, ["data"]),
   rcd: optionsSchema(rcdProperties, ["data"]),
   anm: {
     ...optionsSchema({ x: { ...numericVector, minItems: 8 }, y: { ...numericVector, minItems: 8 }, options: { type: "object", properties: anmOptionsProperties, additionalProperties: false } }, ["x", "y"]),
@@ -160,7 +163,7 @@ const statisticalFailure = {
 type MethodDetails = Pick<AgentMethodMetadata, "summary" | "assumptions" | "preconditions" | "notRecommendedWhen" | "alternatives" | "costProfile" | "limitations"> & { failureModes?: AgentMethodMetadata["failureModes"] };
 const details: Record<string, MethodDetails> = {
   pc: {
-    summary: "Constraint-based CPDAG discovery: stable skeleton search, all uc-rule/uc-priority collider variants, Meek rules, background knowledge, and Fisher-Z / chi-square / G-square / KCI tests.",
+    summary: "Constraint-based CPDAG discovery: stable skeleton search, all uc-rule/uc-priority collider variants, Meek rules, background knowledge, and Fisher-Z / chi-square / G-square / KCI / mixed DG-LRT tests.",
     preconditions: [...shapePreconditions, "Bind ciTest to data; alpha must lie strictly between 0 and 1, and ucRule/ucPriority must be compatible."],
     assumptions: [...ciAssumptions, "No unmeasured common causes or selection bias among the modeled variables."],
     notRecommendedWhen: ["Latent common causes are plausible; consider FCI.", "Dense high-dimensional graphs make conditioning-set enumeration expensive."],
@@ -240,6 +243,15 @@ const details: Record<string, MethodDetails> = {
     alternatives: ["fci", "rcd", "gin"],
     costProfile: "Enumerates candidate explanatory subsets and repeatedly fits additive regressions; kernel dependence tests require O(n^2) sample memory.",
     limitations: ["Portable spline/pspline/polynomial regression approximates the upstream GAM behavior; smoothers are not numerically interchangeable.", "Confounded-pair hints do not uniquely identify a latent graph or causal effect."]
+  },
+  "direct-lingam": {
+    summary: "DirectLiNGAM for a linear non-Gaussian acyclic model, with pwling ordering and BIC-selected adaptive Lasso pruning.",
+    preconditions: [...shapePreconditions, "Supply finite continuous nonconstant columns with full rank and more rows than columns."],
+    assumptions: ["Independent observations follow a linear acyclic model with independent non-Gaussian disturbances and no hidden common causes."],
+    notRecommendedWhen: ["Latent common causes, feedback, Gaussian disturbances, or strong nonlinearities invalidate the ordering model."],
+    alternatives: ["rcd", "fci", "ges"],
+    costProfile: "Pairwise ordering costs O(n p^3) for n observations and p variables; adaptive Lasso additionally fits a penalty path for each variable.",
+    limitations: ["Returns one estimated order; several topological orders can describe the same DAG.", "Penalties follow a deterministic grid with a BIC criterion, which can select different edges from a LARS-knot implementation."]
   },
   rcd: {
     summary: "Linear non-Gaussian discovery with latent confounder detection (OLS or approximate MLHSICR residualization plus HSIC independence tests).",

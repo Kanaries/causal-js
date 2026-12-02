@@ -14,6 +14,8 @@ For a causal interpretation, the modeled variables should admit an acyclic, caus
 
 If supplied, `maxParents` must be a nonnegative integer and bounds the candidate parent set used to score each insertion. The default retains a directed-parent pruning heuristic. Search is greedy and can miss the global score optimum. The implementation runs the insert and delete phases, so `reverseSteps` is always `0`. [GES implementation](https://github.com/Kanaries/causal-js/blob/main/packages/discovery/src/ges.ts)
 
+For wide, sparse graphs, select `engine: "fges"` to reuse locally improving candidates between moves. [FGES engine and benchmark](https://github.com/Kanaries/causal-js/wiki/FGES-Algorithm)
+
 ## Runnable example
 
 It uses the same simulated Gaussian collider as the PC guide. [PC algorithm](https://github.com/Kanaries/causal-js/wiki/PC-Algorithm)

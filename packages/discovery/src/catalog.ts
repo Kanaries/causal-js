@@ -81,6 +81,13 @@ const descriptors: Omit<AlgorithmDescriptor, "agent" | "summary">[] = [
     ]
   },
   {
+    id: "direct-lingam",
+    availability: [
+      { runtime: "node", supported: true, capabilities: ["cpu"] },
+      { runtime: "browser", supported: true, capabilities: ["cpu"] }
+    ]
+  },
+  {
     id: "calm",
     availability: [
       { runtime: "node", supported: false },

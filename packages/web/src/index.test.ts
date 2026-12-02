@@ -65,7 +65,8 @@ describe("@causal-js/web", () => {
       "grasp",
       "gin",
       "cam-uv",
-      "rcd"
+      "rcd",
+      "direct-lingam"
     ]);
     expect(getWebAlgorithmDescriptor("pc")?.availability).toEqual([
       { runtime: "browser", supported: true, capabilities: ["cpu", "worker"] }
@@ -82,7 +83,8 @@ describe("@causal-js/web", () => {
       "grasp",
       "gin",
       "camuv",
-      "rcd"
+      "rcd",
+      "directLingam"
     ]);
   });
 

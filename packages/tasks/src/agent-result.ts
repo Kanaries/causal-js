@@ -1,5 +1,6 @@
 import {
   ChiSquareTest,
+  DegenerateGaussianLrt,
   FisherZTest,
   GSquareTest,
   NODE_TYPE,
@@ -44,6 +45,7 @@ export function ciImplementation(test: ConditionalIndependenceTest | undefined):
   if (constructor === FisherZTest && method === FisherZTest.prototype.test) return "fisher-z";
   if (constructor === ChiSquareTest && method === ChiSquareTest.prototype.test) return "chi-square";
   if (constructor === GSquareTest && method === GSquareTest.prototype.test) return "g-square";
+  if (constructor === DegenerateGaussianLrt && method === DegenerateGaussianLrt.prototype.test) return "dg-lrt";
   return "custom";
 }
 
@@ -77,12 +79,13 @@ export function discoveryConfiguration(
     pc: { alpha: 0.05, stable: true, ucRule: 0, ucPriority: 2, backgroundKnowledge: "none" },
     mvpc: { alpha: 0.05, stable: true, ucRule: 0, ucPriority: 2, correction: "mvcrtn-fisher-z", randomSeed: 1, backgroundKnowledge: "none" },
     fci: { alpha: 0.05, stable: true, depth: -1, maxPathLength: -1, backgroundKnowledge: "none" },
-    ges: { maxParents: input.options.data.columns / 2 },
+    ges: { engine: "ges", maxParents: input.options.data.columns / 2 },
     cdnod: { alpha: 0.05, stable: true, ucRule: 0, ucPriority: 2, contextLabel: "C", backgroundKnowledge: "none" },
     "exact-search": { maxParents: input.options.data.columns, searchMethod: "astar", usePathExtension: true, useKCycleHeuristic: false, kCycleK: 3, superGraph: "complete", includeGraph: "empty" },
     grasp: { depth: 3, randomSeed: null, verbose: false },
     gin: { alpha: 0.05, indepTestMethod: "kci", latentLabelPrefix: "L" },
     "cam-uv": { alpha: 0.01, maxExplanatoryVars: 3, bwMethod: "mdbs", smoother: "spline", splineKnots: 6, gamMaxIterations: 25, gamTolerance: 1e-5, polynomialDegree: 3, ridgePenalty: 1e-6, nSplines: 20, psplineLambda: 0.6 },
+    "direct-lingam": {},
     rcd: { maxExplanatoryNum: 2, corAlpha: 0.01, indAlpha: 0.01, shapiroAlpha: 0.01, mlhsicr: false, bwMethod: "mdbs", ridgePenalty: 0 }
   };
   for (const [key, value] of Object.entries(defaults[input.algorithm]!)) {
@@ -108,6 +111,11 @@ export function discoveryConfiguration(
     } else if (key === "ciTest") {
       const implementation = ciImplementation(value as ConditionalIndependenceTest);
       config["options.ciTest"] = implementation;
+      if (implementation === "dg-lrt") {
+        const mixed = value as DegenerateGaussianLrt;
+        config["options.ciTest.columnTypes"] = JSON.stringify(mixed.options.columnTypes);
+        config["options.ciTest.minCategoryCount"] = mixed.options.minCategoryCount;
+      }
       if (implementation === "custom") config.customImplementation = true;
     } else if (key === "nodeLabels" && Array.isArray(value) && value.every((label) => typeof label === "string")) {
       config["options.nodeLabels"] = JSON.stringify(value);

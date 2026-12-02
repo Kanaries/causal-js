@@ -24,7 +24,7 @@ describe("discovery agent metadata", () => {
     const interfaces: Record<string, string> = {
       pc: "PcOptions", mvpc: "MvpcOptions", fci: "FciOptions", ges: "GesOptions",
       cdnod: "CdnodOptions", "exact-search": "ExactSearchOptions", grasp: "GraspOptions",
-      gin: "GinOptions", "cam-uv": "CamuvOptions", rcd: "RcdOptions"
+      gin: "GinOptions", "cam-uv": "CamuvOptions", rcd: "RcdOptions", "direct-lingam": "DirectLingamOptions"
     };
     for (const [id, name] of Object.entries(interfaces)) {
       const schema = algorithmInputSchema(id)!;

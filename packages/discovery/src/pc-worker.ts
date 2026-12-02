@@ -1,22 +1,25 @@
 import {
   BackgroundKnowledge,
   ChiSquareTest,
+  DegenerateGaussianLrt,
   DenseMatrix,
   FisherZTest,
   GSquareTest,
   KciTest,
   type BackgroundKnowledgeShape,
   type ConditionalIndependenceTest,
+  type DegenerateGaussianLrtOptions,
   type KciTestOptions
 } from "@causal-js/core";
 
 import type { PcOptions, PcResult, PcUcPriority, PcUcRule } from "./contracts";
 import { pc } from "./pc";
 
-export type PcWorkerCiTestKind = "fisher-z" | "chi-square" | "g-square" | "kci";
+export type PcWorkerCiTestKind = "fisher-z" | "chi-square" | "g-square" | "kci" | "dg-lrt";
 
 export type PcWorkerCiTestSpec =
   | { kind: "fisher-z" | "chi-square" | "g-square" }
+  | { kind: "dg-lrt"; options: DegenerateGaussianLrtOptions }
   | { kind: "kci"; options?: KciTestOptions };
 
 export interface SerializablePcTaskOptions {
@@ -38,6 +41,8 @@ function createCiTest(spec: PcWorkerCiTestSpec, data: DenseMatrix): ConditionalI
       return new ChiSquareTest(data);
     case "g-square":
       return new GSquareTest(data);
+    case "dg-lrt":
+      return new DegenerateGaussianLrt(data, spec.options);
     case "kci":
       return new KciTest(data, spec.options ?? {});
     default:

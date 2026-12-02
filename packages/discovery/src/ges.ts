@@ -37,29 +37,20 @@ function getUndirectedNeighborIndices(graph: CausalGraph, nodeIndex: number): nu
     .filter((candidateIndex) => graph.isUndirectedFromTo(nodeId, graph.getNodeIdAt(candidateIndex)));
 }
 
-function getCpdagParentIndices(graph: CausalGraph, nodeIndex: number): number[] {
-  return graph
-    .getParentIds(graph.getNodeIdAt(nodeIndex))
-    .map((nodeId) => graph.getNodeIndex(nodeId))
-    .sort((left, right) => left - right);
-}
-
-function getNaIndices(graph: CausalGraph, fromIndex: number, toIndex: number): number[] {
-  const fromId = graph.getNodeIdAt(fromIndex);
-  return getUndirectedNeighborIndices(graph, toIndex).filter((candidateIndex) =>
-    graph.isAdjacentTo(fromId, graph.getNodeIdAt(candidateIndex))
-  );
-}
-
-function enumerateSubsets(values: readonly number[]): number[][] {
-  const subsets: number[][] = [[]];
-  for (const value of values) {
-    const existingCount = subsets.length;
-    for (let index = 0; index < existingCount; index += 1) {
-      subsets.push([...subsets[index]!, value]);
+// Emit subsets in the reference binary order, with the highest included index
+// increasing. The parent cap can skip entire branches on high-degree targets.
+function* enumerateSubsets(
+  values: readonly number[],
+  maxSize: number,
+  end = values.length
+): Generator<number[]> {
+  yield [];
+  if (maxSize === 0) return;
+  for (let last = 0; last < end; last += 1) {
+    for (const prefix of enumerateSubsets(values, maxSize - 1, last)) {
+      yield [...prefix, values[last]!];
     }
   }
-  return subsets;
 }
 
 function unionSorted(...collections: ReadonlyArray<readonly number[]>): number[] {
@@ -95,11 +86,8 @@ function hasSemiDirectedPathAvoiding(
   const visited = new Set<number>([fromIndex]);
   const queue = [fromIndex];
 
-  while (queue.length > 0) {
-    const current = queue.shift();
-    if (current === undefined) {
-      continue;
-    }
+  for (let head = 0; head < queue.length; head += 1) {
+    const current = queue[head]!;
 
     for (const next of graph.neighbors(current)) {
       if (blockedNodes.has(next) || !canTraverseSemiDirected(graph, current, next)) {
@@ -120,73 +108,129 @@ function hasSemiDirectedPathAvoiding(
   return false;
 }
 
-function canInsertEdge(
-  cpdag: CausalGraph,
-  fromIndex: number,
-  toIndex: number,
-  subset: readonly number[]
-): boolean {
-  const fromId = cpdag.getNodeIdAt(fromIndex);
-  const toId = cpdag.getNodeIdAt(toIndex);
-  if (cpdag.isAdjacentTo(fromId, toId)) {
-    return false;
-  }
+type Phase = "forward" | "backward";
 
-  const adjacentUndirectedNeighbors = getNaIndices(cpdag, fromIndex, toIndex);
-  const conditionNodes = unionSorted(adjacentUndirectedNeighbors, subset);
-
-  if (!formsClique(cpdag, conditionNodes)) {
-    return false;
-  }
-
-  return !hasSemiDirectedPathAvoiding(cpdag, toIndex, fromIndex, new Set(conditionNodes));
+interface Move {
+  from: number;
+  to: number;
+  subset: number[];
+  /** A legal insertion blocks all semi-directed paths from the target back to the source. */
+  pathBlockers: number[];
+  delta: number;
 }
 
-function scoreDeltaForAdd(
+function hasBlockingPath(cpdag: CausalGraph, move: Pick<Move, "from" | "to" | "pathBlockers">): boolean {
+  return hasSemiDirectedPathAvoiding(cpdag, move.to, move.from, new Set(move.pathBlockers));
+}
+
+function* improvingMoves(
   cpdag: CausalGraph,
+  phase: Phase,
   from: number,
   to: number,
-  subset: readonly number[],
-  score: GesOptions["score"],
-  maxParents: number
-): number {
-  const na = getNaIndices(cpdag, from, to);
-  const parents = unionSorted(getCpdagParentIndices(cpdag, to), na, subset);
-  const newParents = unionSorted(parents, [from]);
-  if (newParents.length > maxParents) return Infinity;
-  return score.score(to, newParents) - score.score(to, parents);
+  options: GesOptions,
+  deferPathCheck: boolean
+): Generator<Move> {
+  if (from === to) return;
+  const fromId = cpdag.getNodeIdAt(from);
+  const toId = cpdag.getNodeIdAt(to);
+  if (phase === "forward" ? cpdag.isAdjacentTo(fromId, toId)
+    : !(cpdag.isUndirectedFromTo(fromId, toId) || cpdag.isParentOf(fromId, toId))) return;
+
+  const parents = getParentIndices(cpdag, to);
+  if (phase === "forward" && options.maxParents === undefined && parents.length > cpdag.size / 2) return;
+  const neighbors = getUndirectedNeighborIndices(cpdag, to);
+  const adjacentToSource = (index: number) => cpdag.isAdjacentTo(fromId, cpdag.getNodeIdAt(index));
+  const na = neighbors.filter(adjacentToSource);
+  const choices = phase === "forward" ? neighbors.filter(index => !adjacentToSource(index)) : na;
+
+  const maxSubsetSize = phase === "forward" && options.maxParents !== undefined
+    ? options.maxParents - unionSorted(parents, na).length - 1
+    : Infinity;
+  if (maxSubsetSize < 0) return;
+
+  for (const subset of enumerateSubsets(choices, maxSubsetSize)) {
+    const condition = phase === "forward" ? unionSorted(na, subset) : na.filter(index => !subset.includes(index));
+    if (!formsClique(cpdag, condition)) continue;
+    const baseParents = unionSorted(parents, condition).filter(index => index !== from);
+    const withSource = unionSorted(baseParents, [from]);
+    const pathBlockers = phase === "forward" ? condition : [];
+    if (phase === "forward" && !deferPathCheck && hasBlockingPath(cpdag, { from, to, pathBlockers })) continue;
+    const delta = phase === "forward"
+      ? options.score.score(to, withSource) - options.score.score(to, baseParents)
+      : options.score.score(to, baseParents) - options.score.score(to, withSource);
+    if (delta < 0) yield { from, to, subset, pathBlockers, delta };
+  }
 }
 
-function scoreDeltaForDelete(
-  cpdag: CausalGraph,
-  from: number,
-  to: number,
-  subset: readonly number[],
-  score: GesOptions["score"]
-): number {
-  const na = getNaIndices(cpdag, from, to);
-  const sharedNeighbors = na.filter((nodeIndex) => !subset.includes(nodeIndex));
-  const parents = unionSorted(getCpdagParentIndices(cpdag, to), sharedNeighbors, [from]);
-  const newParents = parents.filter((parent) => parent !== from);
-  return score.score(to, newParents) - score.score(to, parents);
+// Within one pair, stable sorting preserves the subset enumeration order used by GES.
+function compareMoves(a: Move, b: Move): number {
+  if (a.delta !== b.delta) return a.delta < b.delta ? -1 : 1;
+  return a.from - b.from || a.to - b.to;
 }
 
-function canDeleteEdge(
-  cpdag: CausalGraph,
-  fromIndex: number,
-  toIndex: number,
-  subset: readonly number[]
-): boolean {
-  const fromId = cpdag.getNodeIdAt(fromIndex);
-  const toId = cpdag.getNodeIdAt(toIndex);
-  if (!(cpdag.isUndirectedFromTo(fromId, toId) || cpdag.isParentOf(fromId, toId))) {
-    return false;
+function bestExhaustiveMove(cpdag: CausalGraph, phase: Phase, options: GesOptions): Move | undefined {
+  let best: Move | undefined;
+  for (let from = 0; from < cpdag.size; from += 1) {
+    for (let to = 0; to < cpdag.size; to += 1) {
+      for (const move of improvingMoves(cpdag, phase, from, to, options, false)) {
+        if (!best || move.delta < best.delta) best = move;
+      }
+    }
+  }
+  return best;
+}
+
+class IncrementalCandidates {
+  private readonly byTarget = new Map<number, Move[]>();
+
+  best(cpdag: CausalGraph, phase: Phase, options: GesOptions): Move | undefined {
+    let best: Move | undefined;
+    for (let to = 0; to < cpdag.size; to += 1) {
+      let moves = this.byTarget.get(to);
+      if (!moves) {
+        moves = [];
+        for (let from = 0; from < cpdag.size; from += 1) {
+          for (const move of improvingMoves(cpdag, phase, from, to, options, true)) moves.push(move);
+        }
+        moves.sort(compareMoves);
+        this.byTarget.set(to, moves);
+      }
+      for (const move of moves) {
+        if (best && compareMoves(move, best) >= 0) break;
+        // A remote edge can open or close a semi-directed path. Check against the
+        // current graph, retaining blocked moves for reconsideration at the next step.
+        if (phase === "forward" && hasBlockingPath(cpdag, move)) continue;
+        best = move;
+        break;
+      }
+    }
+    return best;
   }
 
-  const remaining = getNaIndices(cpdag, fromIndex, toIndex).filter(
-    (nodeIndex) => !subset.includes(nodeIndex)
-  );
-  return formsClique(cpdag, remaining);
+  invalidate(before: CausalGraph, after: CausalGraph): void {
+    const changed = new Set<number>();
+    // Completion can reorient edges far from the move itself. Compare actual CPDAG
+    // endpoints, including all adjacencies that disappeared or appeared.
+    for (let i = 0; i < after.size; i += 1) {
+      const left = after.getNodeIdAt(i);
+      for (let j = i + 1; j < after.size; j += 1) {
+        const right = after.getNodeIdAt(j);
+        if (before.getEndpoint(left, right) !== after.getEndpoint(left, right)
+          || before.getEndpoint(right, left) !== after.getEndpoint(right, left)) {
+          changed.add(i);
+          changed.add(j);
+        }
+      }
+    }
+    for (const endpoint of changed) {
+      this.byTarget.delete(endpoint);
+      // A changed adjacency can alter source-neighbor membership or a clique
+      // even when no edge incident to the target changed.
+      for (const neighbor of before.neighbors(endpoint)) this.byTarget.delete(neighbor);
+      for (const neighbor of after.neighbors(endpoint)) this.byTarget.delete(neighbor);
+    }
+  }
 }
 
 function applyInsert(
@@ -246,98 +290,30 @@ export function ges(options: GesOptions): GesResult {
     throw new Error("GES maxParents must be a nonnegative integer.");
   }
 
+  if (options.engine !== undefined && options.engine !== "ges" && options.engine !== "fges") {
+    throw new Error("Unknown GES engine. Choose ges or fges.");
+  }
+
   let currentScore = totalScore(CausalGraph.fromShape(pdagToDag(cpdag).toShape()), variableCount, options.score);
   let forwardSteps = 0;
   let backwardSteps = 0;
   // GES has no turning phase (matching causal-learn); reverseSteps stays 0.
   const reverseSteps = 0;
 
-  while (true) {
-    let bestDelta = 0;
-    let bestMove: { type: "add"; from: number; to: number; subset: number[] } | undefined;
+  for (const phase of ["forward", "backward"] as const) {
+    const candidates = options.engine === "fges" ? new IncrementalCandidates() : undefined;
+    while (true) {
+      const move = candidates ? candidates.best(cpdag, phase, options) : bestExhaustiveMove(cpdag, phase, options);
+      if (!move) break;
 
-    for (let from = 0; from < variableCount; from += 1) {
-      for (let to = 0; to < variableCount; to += 1) {
-        if (from === to || cpdag.isAdjacentTo(cpdag.getNodeIdAt(from), cpdag.getNodeIdAt(to))) {
-          continue;
-        }
-
-        // Keep the historical directed-parent pruning heuristic for unconstrained GES.
-        if (options.maxParents === undefined && getCpdagParentIndices(cpdag, to).length > variableCount / 2) {
-          continue;
-        }
-
-        const t0 = getUndirectedNeighborIndices(cpdag, to).filter(
-          (candidateIndex) => !cpdag.isAdjacentTo(cpdag.getNodeIdAt(from), cpdag.getNodeIdAt(candidateIndex))
-        );
-
-        for (const subset of enumerateSubsets(t0)) {
-          if (!canInsertEdge(cpdag, from, to, subset)) {
-            continue;
-          }
-
-          const delta = scoreDeltaForAdd(cpdag, from, to, subset, options.score, maxParents);
-          if (delta < bestDelta) {
-            bestDelta = delta;
-            bestMove = { type: "add", from, to, subset };
-          }
-        }
-      }
+      const apply = phase === "forward" ? applyInsert : applyDelete;
+      const updated = CausalGraph.fromShape(dagToCpdag(pdagToDag(apply(cpdag, move.from, move.to, move.subset))).toShape());
+      candidates?.invalidate(cpdag, updated);
+      cpdag = updated;
+      currentScore += move.delta;
+      if (phase === "forward") forwardSteps += 1;
+      else backwardSteps += 1;
     }
-
-    if (!bestMove) {
-      break;
-    }
-
-    cpdag = CausalGraph.fromShape(
-      dagToCpdag(pdagToDag(applyInsert(cpdag, bestMove.from, bestMove.to, bestMove.subset))).toShape()
-    );
-    forwardSteps += 1;
-
-    currentScore += bestDelta;
-  }
-
-  while (true) {
-    let bestDelta = 0;
-    let bestMove: { type: "delete"; from: number; to: number; subset: number[] } | undefined;
-
-    for (let from = 0; from < variableCount; from += 1) {
-      for (let to = 0; to < variableCount; to += 1) {
-        if (from === to) {
-          continue;
-        }
-
-        const fromId = cpdag.getNodeIdAt(from);
-        const toId = cpdag.getNodeIdAt(to);
-        if (!(cpdag.isUndirectedFromTo(fromId, toId) || cpdag.isParentOf(fromId, toId))) {
-          continue;
-        }
-
-        const h0 = getNaIndices(cpdag, from, to);
-        for (const subset of enumerateSubsets(h0)) {
-          if (!canDeleteEdge(cpdag, from, to, subset)) {
-            continue;
-          }
-
-          const delta = scoreDeltaForDelete(cpdag, from, to, subset, options.score);
-          if (delta < bestDelta) {
-            bestDelta = delta;
-            bestMove = { type: "delete", from, to, subset };
-          }
-        }
-      }
-    }
-
-    if (!bestMove) {
-      break;
-    }
-
-    cpdag = CausalGraph.fromShape(
-      dagToCpdag(pdagToDag(applyDelete(cpdag, bestMove.from, bestMove.to, bestMove.subset))).toShape()
-    );
-    backwardSteps += 1;
-
-    currentScore += bestDelta;
   }
 
   return {

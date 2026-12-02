@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { LocalScoreFunction } from "@causal-js/core";
-import { DenseMatrix, GaussianBicScore } from "@causal-js/core";
+import { BDeuScore, DenseMatrix, GaussianBicScore } from "@causal-js/core";
 
 import { mulberry32, createNormalSampler } from "../../../tests/helpers/rng";
 import { ges } from "./ges";
@@ -58,12 +58,13 @@ class MockSubsetInsertScore implements LocalScoreFunction {
   }
 }
 
-describe("ges", () => {
+describe.each(["ges", "fges"] as const)("%s", (engine) => {
   it("recovers the correct skeleton on a simple chain", () => {
     const data = buildChainData(220);
     const score = new GaussianBicScore(data);
 
     const result = ges({
+      engine,
       data,
       score,
       nodeLabels: ["X", "Y", "Z"]
@@ -86,6 +87,7 @@ describe("ges", () => {
     ]);
 
     const result = ges({
+      engine,
       data,
       score: new MockLocalScore(),
       nodeLabels: ["A", "B", "C"]
@@ -114,7 +116,7 @@ describe("ges", () => {
     }
     const data = new DenseMatrix(rows);
 
-    const result = ges({ data, score: new GaussianBicScore(data) });
+    const result = ges({ engine, data, score: new GaussianBicScore(data) });
 
     expect(result.backwardSteps).toBeGreaterThan(0);
     expect(result.score).toBeCloseTo(-5689.391064347512, 6);
@@ -137,7 +139,7 @@ describe("ges", () => {
     });
     const data = new DenseMatrix(rows);
 
-    const result = ges({ data, score: new GaussianBicScore(data) });
+    const result = ges({ engine, data, score: new GaussianBicScore(data) });
 
     expect(result.cpdag.kind).toBe("cpdag");
     expect(Number.isFinite(result.score)).toBe(true);
@@ -150,6 +152,7 @@ describe("ges", () => {
     ]);
 
     const result = ges({
+      engine,
       data,
       score: new MockSubsetInsertScore(),
       nodeLabels: ["A", "B", "C"]
@@ -173,4 +176,58 @@ it.each([0, 1])("enforces an explicit maxParents of %i on inserted parent sets",
   const result = ges({ data, score, maxParents });
   expect(result.dag.edges).toHaveLength(maxParents === 0 ? 0 : 2);
   expect(Math.max(...parentCounts)).toBeLessThanOrEqual(maxParents);
+});
+
+
+describe("incremental GES search", () => {
+  it("retains the exhaustive tie order across independent target caches", () => {
+    const data = new DenseMatrix([[1, 2, 3, 4, 5]]);
+    const score = { name: "tied improvements", score: (_node: number, parents: readonly number[]) => -parents.length };
+    const result = ges({ data, score, maxParents: 1, engine: "fges" });
+    expect(result).toEqual(ges({ data, score, maxParents: 1 }));
+    expect(result.cpdag.edges.map(edge => [edge.node1, edge.node2])).toEqual([
+      ["X1", "X2"], ["X1", "X3"], ["X1", "X4"], ["X1", "X5"]
+    ]);
+    expect(ges({ data, score, engine: "fges", maxParents: 0 }).cpdag.edges).toEqual([]);
+  });
+
+  it.each([3, 12, 35, 99])("preserves multi-step CPDAG orientations and scores (seed %i)", (seed) => {
+    const normal = createNormalSampler(mulberry32(seed));
+    const data = new DenseMatrix(Array.from({ length: 700 }, () => {
+      const a = normal();
+      const b = normal();
+      const c = a + b + 0.5 * normal();
+      const d = 0.8 * c + 0.5 * normal();
+      const e = b - d + 0.5 * normal();
+      const f = a + d + 0.5 * normal();
+      const g = f - e + 0.5 * normal();
+      return [g, f, e, d, c, b, a];
+    }));
+    const result = ges({ data, score: new GaussianBicScore(data), engine: "fges" });
+    expect(result.forwardSteps).toBeGreaterThan(5);
+    expect(result.cpdag.edges.some(edge => edge.endpoint1 === "arrow" || edge.endpoint2 === "arrow")).toBe(true);
+    expect(result).toEqual(ges({ data, score: new GaussianBicScore(data) }));
+
+    const binary = new DenseMatrix(data.toArray().map(row => row.map(v => Number(v > 0))));
+    const options = { data: binary, maxParents: 2 };
+    expect(ges({ ...options, score: new BDeuScore(binary), engine: "fges" }))
+      .toEqual(ges({ ...options, score: new BDeuScore(binary) }));
+  });
+
+  it("reuses candidates for untouched targets during sparse search", () => {
+    const data = new DenseMatrix([Array.from({ length: 16 }, (_, index) => index)]);
+    const run = (engine: "ges" | "fges") => {
+      let calls = 0;
+      const score = { name: "independent pairs", score: (node: number, parents: readonly number[]) => {
+        calls++;
+        return parents.length - (parents.includes(node ^ 1) ? 5 : 0);
+      } };
+      return { result: ges({ data, score, engine }), calls };
+    };
+    const baseline = run("ges");
+    const incremental = run("fges");
+    expect(incremental.result.cpdag.edges).toHaveLength(8);
+    expect(incremental.result).toEqual(baseline.result);
+    expect(incremental.calls).toBeLessThan(baseline.calls / 2);
+  });
 });

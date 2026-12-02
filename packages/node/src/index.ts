@@ -8,6 +8,7 @@ import {
   grasp,
   pc,
   rcd,
+  directLingam,
   type AlgorithmDescriptor
 } from "@causal-js/discovery";
 import {
@@ -101,7 +102,8 @@ export const nodeAlgorithms = {
   grasp,
   gin,
   camuv,
-  rcd
+  rcd,
+  directLingam
 } as const;
 
 const nodeAlgorithmImplementations: Record<string, (options: unknown) => unknown> = {
@@ -112,7 +114,8 @@ const nodeAlgorithmImplementations: Record<string, (options: unknown) => unknown
   grasp: grasp as (options: unknown) => unknown,
   gin: gin as (options: unknown) => unknown,
   "cam-uv": camuv as (options: unknown) => unknown,
-  rcd: rcd as (options: unknown) => unknown
+  rcd: rcd as (options: unknown) => unknown,
+  "direct-lingam": directLingam as (options: unknown) => unknown
 };
 
 export interface NodeExecutionPlan extends RuntimeExecutionResolution {

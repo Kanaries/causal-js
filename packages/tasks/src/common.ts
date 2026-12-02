@@ -4,6 +4,7 @@ import {
   classifyEdge,
   DenseMatrix,
   EDGE_ENDPOINT,
+  DegenerateGaussianLrt,
   FisherZTest,
   GRAPH_EDGE_PATTERN,
   GRAPH_KIND,
@@ -29,6 +30,7 @@ import {
   mvpc,
   pc,
   rcd,
+  directLingam,
   type CamuvOptions,
   type CdnodOptions,
   type ExactSearchOptions,
@@ -67,7 +69,8 @@ const discoveryDefinitions = {
   grasp: { fn: grasp, defaultGraphField: "cpdag" },
   gin: { fn: gin, defaultGraphField: "graph" },
   "cam-uv": { fn: camuv, defaultGraphField: "graph" },
-  rcd: { fn: rcd, defaultGraphField: "graph" }
+  rcd: { fn: rcd, defaultGraphField: "graph" },
+  "direct-lingam": { fn: directLingam, defaultGraphField: "graph" }
 } satisfies {
   [Algorithm in DiscoveryAlgorithmId]: DiscoveryDefinition<
     DiscoveryOptionsByAlgorithm[Algorithm],
@@ -584,6 +587,8 @@ export function rebuildDiscoveryOptions(
           data: resampledData
         }
       };
+    case "direct-lingam":
+      return { ...original, options: { ...original.options, data: resampledData } };
     case "rcd":
       return {
         ...original,
@@ -612,6 +617,9 @@ function rebuildCiTest(
   }
   // Rebuild with the original options; the generic constructor fallback
   // below would silently drop them.
+  if (ciTest instanceof DegenerateGaussianLrt) {
+    return new DegenerateGaussianLrt(data, ciTest.options);
+  }
   if (ciTest instanceof KciTest) {
     return new KciTest(data, ciTest.options);
   }

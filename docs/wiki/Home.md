@@ -24,11 +24,14 @@ Save the JavaScript block from any method page as an `.mjs` file in that directo
 | [MVPC](https://github.com/Kanaries/causal-js/wiki/MVPC-Algorithm) | `mvpc()` | Discover a graph with missing numeric values and an optional missingness correction. |
 | [FCI](https://github.com/Kanaries/causal-js/wiki/FCI-Algorithm) | `fci()` | Learn a PAG when latent confounding or selection bias is plausible. |
 | [CD-NOD](https://github.com/Kanaries/causal-js/wiki/CD-NOD-Algorithm) | `cdnod()` | Use context variables in a constraint-based search across environments. |
+| [PCMCI+](https://github.com/Kanaries/causal-js/wiki/PCMCIplus-Algorithm) | `pcmciPlus()` | Discover lagged and contemporaneous links in a regularly sampled time series. |
 | [GES](https://github.com/Kanaries/causal-js/wiki/GES-Algorithm) | `ges()` | Greedily improve a decomposable score over Markov equivalence classes. |
+| [FGES engine](https://github.com/Kanaries/causal-js/wiki/FGES-Algorithm) | `ges({ ..., engine: "fges" })` | Reuse GES candidates during sparse graph search. |
 | [ExactSearch](https://github.com/Kanaries/causal-js/wiki/ExactSearch-Algorithm) | `exactSearch()` | Find a score-optimal DAG with dynamic programming or A*. |
 | [GRaSP](https://github.com/Kanaries/causal-js/wiki/GRaSP-Algorithm) | `grasp()` | Search variable orders for a sparse independence map. |
 | [GIN](https://github.com/Kanaries/causal-js/wiki/GIN-Algorithm) | `gin()` | Recover measurement clusters and latent structure in a linear non-Gaussian model. |
 | [CAM-UV](https://github.com/Kanaries/causal-js/wiki/CAM-UV-Algorithm) | `camuv()` | Learn directed structure and unresolved pairs in a nonlinear additive model with unobserved variables. |
+| [DirectLiNGAM](https://github.com/Kanaries/causal-js/wiki/DirectLiNGAM-Algorithm) | `directLingam()` | Estimate an ordered, sparse weighted DAG for a linear non-Gaussian model. |
 | [RCD](https://github.com/Kanaries/causal-js/wiki/RCD-Algorithm) | `rcd()` | Find linear non-Gaussian causal structure and flag possible latent confounding. |
 | [Pairwise ANM](https://github.com/Kanaries/causal-js/wiki/ANM-Algorithm) | `anm()` | Compare the two possible directions using additive-noise regressions. |
 
@@ -52,6 +55,7 @@ Save the JavaScript block from any method page as an `.mjs` file in that directo
 | [Missing-value Fisher-Z](https://github.com/Kanaries/causal-js/wiki/Missing-Value-Fisher-Z-Test) | `MvFisherZTest` | Apply Fisher-Z after test-wise deletion of missing rows. |
 | [Pearson chi-square test](https://github.com/Kanaries/causal-js/wiki/Pearson-Chi-Square-Test) | `ChiSquareTest` | Compare observed and expected categorical counts within strata. |
 | [G-square test](https://github.com/Kanaries/causal-js/wiki/G-Square-Test) | `GSquareTest` | Test categorical independence using a likelihood ratio. |
+| [Mixed data test](https://github.com/Kanaries/causal-js/wiki/Mixed-Data-Test) | `DegenerateGaussianLrt` | Test mixed nominal and continuous measurements using an explicit column schema. |
 | [Kernel conditional independence](https://github.com/Kanaries/causal-js/wiki/Kernel-Conditional-Independence-Test) | `KciTest` | Test for nonlinear independence with a kernel method. |
 | [HSIC independence test](https://github.com/Kanaries/causal-js/wiki/HSIC-Test) | `hsicGammaPValue()` | Test unconditional dependence between paired samples with Gaussian kernels. |
 | [D-separation](https://github.com/Kanaries/causal-js/wiki/D-Separation) | `DSeparationTest` | Query the independence implied by a known DAG. |

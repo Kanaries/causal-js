@@ -65,7 +65,8 @@ describe("@causal-js/node", () => {
       "grasp",
       "gin",
       "cam-uv",
-      "rcd"
+      "rcd",
+      "direct-lingam"
     ]);
     expect(getNodeAlgorithmDescriptor("pc")?.availability).toEqual([
       { runtime: "node", supported: true, capabilities: ["cpu", "worker"] }
@@ -83,7 +84,8 @@ describe("@causal-js/node", () => {
       "grasp",
       "gin",
       "camuv",
-      "rcd"
+      "rcd",
+      "directLingam"
     ]);
   });
 
