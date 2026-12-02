@@ -71,7 +71,7 @@ def fit(request):
     """Return CDT edge scores and the selected directed edges in column order."""
     algorithm = request["algorithm"]
     device = request["device"]
-    if device not in ("cpu", "cuda"):
+    if device not in ("cpu", "cuda", "mps"):
         raise ValueError(f"Unknown CDT device: {device}")
     if device == "cuda" and not torch.cuda.is_available():
         raise RuntimeError("CUDA requested for CDT but unavailable in this PyTorch installation.")

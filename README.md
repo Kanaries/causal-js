@@ -271,7 +271,7 @@ The 15 portable discovery algorithms run in **Node.js and browsers** with zero P
 | **GIN** | `gin()` | Latent-variable | Linear non-Gaussian latent cluster discovery (`hsic` / `kci`) | CPU |
 | **CAM-UV** | `camuv()` | Functional (nonlinear) | Nonlinear additive causal discovery with unobserved variables | CPU |
 | [**GIES**](docs/wiki/GIES-Algorithm.md) | `gies()` | Interventional, score-based | Interventional essential graph for known perfect intervention targets | CPU |
-| [**Neural discovery**](docs/wiki/Neural-Discovery.md) | `discoverNeuralGraph()` | Optional Node/PyTorch | NOTEARS-MLP, GraN-DAG, DAG-GNN, CGNN (given skeleton), SAM | CPU / CUDA |
+| [**Neural discovery**](docs/wiki/Neural-Discovery.md) | `discoverNeuralGraph()` | Optional Node/PyTorch | NOTEARS-MLP, GraN-DAG, DAG-GNN, CGNN (given skeleton), SAM | CPU / CUDA; MPS for CGNN and SAM |
 | [**Linear NOTEARS**](docs/wiki/NOTEARS-Algorithm.md) | `notears()` | Continuous optimization | Sparse weighted DAG for continuous linear data | CPU |
 | [**DirectLiNGAM**](docs/wiki/DirectLiNGAM-Algorithm.md) | `directLingam()` | Functional | Weighted DAG for causally sufficient linear non-Gaussian data | CPU |
 | **RCD** | `rcd()` | Functional (LiNGAM) | Linear non-Gaussian discovery with latent confounders | CPU |

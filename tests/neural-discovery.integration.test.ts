@@ -18,3 +18,22 @@ it("keeps neural discovery opt-in across all published ESM and CJS entry points"
     }
   }
 });
+
+const mpsPython = process.env.CAUSAL_JS_MPS_PYTHON;
+it.skipIf(!mpsPython)("trains both CDT estimators on Apple MPS through the built Node entry", async () => {
+  const { discoverNeuralGraph } = await import(pathToFileURL(resolve("packages/causal/dist/node/index.js")).href);
+  const data = Array.from({ length: 48 }, (_, i) => {
+    const x = Math.sin(0.37 * i);
+    return [x, x * x + 0.1 * Math.cos(1.13 * i)];
+  });
+  for (const options of [
+    { algorithm: "cgnn", skeleton: [[0, 1], [1, 0]] },
+    // A high cutoff lets this short training smoke test exercise SAM's DAG output.
+    { algorithm: "sam", threshold: 1 }
+  ]) {
+    const fit = await discoverNeuralGraph({ ...options, data, device: "mps", pythonExecutable: mpsPython, iterations: 3, runs: 1, seed: 37 });
+    expect(fit).toMatchObject({ device: "mps", backend: "cdt", graph: { kind: "dag", metadata: { device: "mps" } } });
+    expect(fit.edgeScores.flat()).toHaveLength(4);
+    expect(fit.edgeScores.flat().every(Number.isFinite)).toBe(true);
+  }
+}, 120_000);

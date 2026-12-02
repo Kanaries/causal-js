@@ -96,7 +96,7 @@ Experimental **complete ID** is also available via `backend: "id"` (or `backend:
 
 ## Optional neural discovery in Node.js
 
-`discoverNeuralGraph()` from `@kanaries/causal/node` runs NOTEARS-MLP, GraN-DAG, DAG-GNN, CGNN, or SAM in a local PyTorch environment on CPU or CUDA. The package includes a Python requirements file. [Installation, inputs and examples](https://github.com/Kanaries/causal-js/blob/main/docs/wiki/Neural-Discovery.md)
+`discoverNeuralGraph()` from `@kanaries/causal/node` runs NOTEARS-MLP, GraN-DAG, DAG-GNN, CGNN, or SAM in a local PyTorch environment on CPU or CUDA. CGNN and SAM also support Apple GPUs with `device: "mps"`. The package includes a Python requirements file. [Installation, inputs and examples](https://github.com/Kanaries/causal-js/blob/main/docs/wiki/Neural-Discovery.md)
 
 ## Included Capabilities
 

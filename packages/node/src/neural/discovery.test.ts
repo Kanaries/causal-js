@@ -7,6 +7,25 @@ const data = new DenseMatrix([[1, 2], [2, 4], [3, 5], [4, 3]]);
 afterEach(() => vi.restoreAllMocks());
 
 describe("optional neural discovery", () => {
+  it("forwards the requested accelerator and reports it on the result and graph", async () => {
+    const execute = vi.spyOn(transport, "runPythonJson").mockResolvedValue({
+      fit: { adjacency: [[0, 1], [0, 0]], version: "test" }
+    });
+    for (const device of ["mps", "cuda"] as const) {
+      for (const method of [{ algorithm: "sam" }, { algorithm: "cgnn", skeleton: [[0, 1], [1, 0]] }] as const) {
+        const result = await discoverNeuralGraph({ ...method, data, device });
+        expect(execute.mock.lastCall?.[1]).toMatchObject({ algorithm: method.algorithm, device });
+        expect(result.device).toBe(device);
+        expect(result.graph.metadata?.device).toBe(device);
+      }
+    }
+    for (const algorithm of ["notears-mlp", "dag-gnn", "gran-dag"] as const) {
+      await expect(discoverNeuralGraph({ algorithm, data, device: "mps" })).rejects.toMatchObject({ code: "neural_device_unsupported" });
+      await discoverNeuralGraph({ algorithm, data, device: "cuda" });
+      expect(execute.mock.lastCall?.[1]).toMatchObject({ algorithm, device: "cuda" });
+    }
+  });
+
   it("preserves source/target order, scores, and a snapshot of the labels", async () => {
     const execute = vi.spyOn(transport, "runPythonJson").mockResolvedValue({
       fit: { adjacency: [[0, 0], [1, 0]], weights: [[0, 0.1], [0.9, 0]], version: "0.6.0" }
@@ -47,7 +66,7 @@ describe("optional neural discovery", () => {
 
   it("distinguishes absent dependencies, unavailable CUDA and training failures", async () => {
     const execute = vi.spyOn(transport, "runPythonJson");
-    for (const [error, code] of [["missing_dependency", "neural_dependency_missing"], ["cuda_unavailable", "neural_cuda_unavailable"], ["training_failed", "neural_training_failed"]]) {
+    for (const [error, code] of [["missing_dependency", "neural_dependency_missing"], ["cuda_unavailable", "neural_cuda_unavailable"], ["mps_unavailable", "neural_mps_unavailable"], ["training_failed", "neural_training_failed"]]) {
       execute.mockResolvedValue({ error });
       await expect(discoverNeuralGraph({ algorithm: "notears-mlp", data })).rejects.toMatchObject({ code });
     }
