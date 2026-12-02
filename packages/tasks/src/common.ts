@@ -30,6 +30,8 @@ import {
   mvpc,
   pc,
   rcd,
+  gies,
+  notears,
   directLingam,
   type CamuvOptions,
   type CdnodOptions,
@@ -70,6 +72,8 @@ const discoveryDefinitions = {
   gin: { fn: gin, defaultGraphField: "graph" },
   "cam-uv": { fn: camuv, defaultGraphField: "graph" },
   rcd: { fn: rcd, defaultGraphField: "graph" },
+  gies: { fn: gies, defaultGraphField: "graph" },
+  notears: { fn: notears, defaultGraphField: "graph" },
   "direct-lingam": { fn: directLingam, defaultGraphField: "graph" }
 } satisfies {
   [Algorithm in DiscoveryAlgorithmId]: DiscoveryDefinition<
@@ -159,8 +163,12 @@ export function runDiscovery(input: DiscoverGraphInput): {
 } {
   const definition = discoveryDefinitions[input.algorithm];
   const result = definition.fn(input.options as never) as unknown as Record<string, unknown>;
-  const requestedField = input.graphPreference;
-  const graphField = resolveDiscoveryGraphField(result, requestedField ?? definition.defaultGraphField);
+  const requestedField = input.graphPreference ?? definition.defaultGraphField;
+  // An observational CPDAG is unavailable for GIES. Preserve the orientation
+  // uncertainty when falling back, and let the task report the actual artifact.
+  const graphField = input.algorithm === "gies" && requestedField === "cpdag"
+    ? "graph"
+    : resolveDiscoveryGraphField(result, requestedField);
   const graph = result[graphField];
   if (!isGraphShape(graph)) {
     throw new Error(`Discovery result for ${input.algorithm} does not expose a ${graphField} graph.`);
@@ -587,6 +595,16 @@ export function rebuildDiscoveryOptions(
           data: resampledData
         }
       };
+    case "gies":
+      return {
+        ...original,
+        options: {
+          ...original.options,
+          data: resampledData,
+          regimeIndex: rowIndices.map(index => original.options.regimeIndex[index]!)
+        }
+      };
+    case "notears":
     case "direct-lingam":
       return { ...original, options: { ...original.options, data: resampledData } };
     case "rcd":

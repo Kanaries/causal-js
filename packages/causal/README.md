@@ -6,7 +6,7 @@
 
 **Causal discovery and causal inference for JavaScript and TypeScript — running natively in Node.js and the browser.**
 
-`@kanaries/causal` is the public npm package for [`causal-js`](https://github.com/Kanaries/causal-js). It provides 13 portable causal discovery algorithms (`PC`, `MVPC`, `FCI`, `CD-NOD`, `GES`, `ExactSearch`, `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `PCMCI+`, `ANM`), DAG/ADMG causal graph primitives, symbolic effect identification (backdoor, frontdoor, and experimental complete ID), graph falsification, bootstrap stability analysis, and structured AI-agent diagnostics — with **zero Python required** for the portable core.
+`@kanaries/causal` is the public npm package for [`causal-js`](https://github.com/Kanaries/causal-js). It provides 15 portable causal discovery algorithms (`PC`, `MVPC`, `FCI`, `CD-NOD`, `GES`, `ExactSearch`, `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `GIES`, `Linear NOTEARS`, `PCMCI+`, `ANM`), DAG/ADMG causal graph primitives, symbolic effect identification (backdoor, frontdoor, and experimental complete ID), graph falsification, bootstrap stability analysis, and structured AI-agent diagnostics — with **zero Python required** for the portable core.
 
 ---
 
@@ -27,7 +27,7 @@ Upgrading from `0.2.x`? See the [0.3.0 migration notes](https://github.com/Kanar
 
 | Entry Point | Target Runtime | Purpose |
 | --- | --- | --- |
-| `@kanaries/causal` | Node.js & Browser | Portable causal discovery algorithms, graph IR (DAG/CPDAG/PAG/ADMG), CI tests, scores, DAG-first task workflow, complete ID, and AI-agent metadata |
+| `@kanaries/causal` | Node.js & Browser | Portable causal discovery algorithms, graph IR (DAG, CPDAG, interventional essential graph, PAG, ADMG), CI tests, scores, DAG-first task workflow, complete ID, and AI-agent metadata |
 | `@kanaries/causal/node` | Node.js 20+ | Portable surface + Node runtime capability & worker helpers + optional StatsPAI Python estimation adapter |
 | `@kanaries/causal/web` | Modern Browsers | Portable surface + Browser/WebWorker/WebGPU capability & worker helpers |
 
@@ -94,9 +94,13 @@ Experimental **complete ID** is also available via `backend: "id"` (or `backend:
 
 ---
 
+## Optional neural discovery in Node.js
+
+`discoverNeuralGraph()` from `@kanaries/causal/node` runs NOTEARS-MLP, GraN-DAG, DAG-GNN, CGNN, or SAM in a local PyTorch environment on CPU or CUDA. The package includes a Python requirements file. [Installation, inputs and examples](https://github.com/Kanaries/causal-js/blob/main/docs/wiki/Neural-Discovery.md)
+
 ## Included Capabilities
 
-- **Discovery Algorithms**: `pc`, `mvpc`, `fci`, `cdnod`, `ges`, `exactSearch`, `grasp`, `gin`, `camuv`, `rcd`, `anm`
+- **Discovery Algorithms**: `pc`, `mvpc`, `fci`, `cdnod`, `ges`, `exactSearch`, `grasp`, `gin`, `camuv`, `rcd`, `directLingam`, `pcmciPlus`, `gies`, `notears`, `anm`
 - **CI Tests & Scores**: `FisherZTest`, `ChiSquareTest`, `GSquareTest`, `KciTest`, `MvFisherZTest`, `DSeparationTest`, `GaussianBicScore`, `BDeuScore`
 - **Structural Task Workflow** (production-scope, DAG-first): `discoverGraph`, `resolveDagForTasks`, `findAdjustmentSets`, `isAdjustmentSet`, `identifyEffect`, `falsifyGraph`, `stabilityAnalysis`
 - **AI Agent Introspection & Diagnostics**: `describeAlgorithm()`, `describeTask()`, `getDiagnosticSummary()`, and the JSON-compatible `result.agent` envelope on all six task APIs ([Agent Contract](https://github.com/Kanaries/causal-js/blob/main/docs/tasks/agent-contract.md))

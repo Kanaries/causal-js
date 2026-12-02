@@ -40,7 +40,24 @@ export function stabilityAnalysis(options: StabilityAnalysisOptions): StabilityA
 
   const baseData = options.discovery.options.data;
   assertNonEmptyMatrix(baseData, "stabilityAnalysis discovery data");
-  const sampleSize = Math.max(1, Math.min(baseData.rows, Math.round(baseData.rows * sampleFraction)));
+  // Preserve the experimental design when resampling interventional data.
+  // Each regime contributes the requested fraction of its original rows.
+  const strata: number[][] = [];
+  if (options.discovery.algorithm === "gies") {
+    const { regimeIndex, interventionTargets } = options.discovery.options;
+    if (regimeIndex.length !== baseData.rows) throw new Error("GIES needs one regime index per data row.");
+    for (let i = 0; i < interventionTargets.length; i++) strata.push([]);
+    for (let row = 0; row < baseData.rows; row++) {
+      const regime = regimeIndex[row]!;
+      if (!Number.isInteger(regime) || !strata[regime]) throw new Error("Invalid GIES regime index.");
+      strata[regime]!.push(row);
+    }
+    if (strata.some(rows => rows.length === 0)) throw new Error("Each GIES regime needs observed rows.");
+  }
+  const sizeFor = (rows: number) => Math.max(1, Math.round(rows * sampleFraction));
+  const sampleSize = strata.length
+    ? strata.reduce((sum, rows) => sum + sizeFor(rows.length), 0)
+    : sizeFor(baseData.rows);
   const pairCounts = new Map<string, { node1: string; node2: string; adjacent: number; absent: number }>();
   const orientationCounts = new Map<
     string,
@@ -60,7 +77,9 @@ export function stabilityAnalysis(options: StabilityAnalysisOptions): StabilityA
   let consensusNodes: GraphNode[] = [];
 
   for (let iteration = 0; iteration < bootstrapSamples; iteration += 1) {
-    const sampledRowIndices = sampleRowIndices(baseData.rows, sampleSize, replace, random);
+    const sampledRowIndices = strata.length
+      ? strata.flatMap(rows => sampleRowIndices(rows.length, sizeFor(rows.length), replace, random).map(i => rows[i]!))
+      : sampleRowIndices(baseData.rows, sampleSize, replace, random);
     const resampledData = cloneMatrixRows(baseData, sampledRowIndices);
     const discoveryInput = rebuildDiscoveryOptions(
       options.discovery,

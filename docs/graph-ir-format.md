@@ -7,7 +7,7 @@
 ```ts
 interface GraphShape {
   version?: 1;
-  kind?: "generic" | "dag" | "cpdag" | "pag" | "admg";
+  kind?: "generic" | "dag" | "cpdag" | "interventional-essential" | "pag" | "admg";
   metadata?: Record<string, unknown>;
   nodes: GraphNode[];
   edges: EdgeDescriptor[];
@@ -16,6 +16,8 @@ interface GraphShape {
 
 Legacy shapes may omit `version`, `kind`, and `metadata`.
 When omitted, the runtime treats the graph as `kind: "generic"`.
+
+An `interventional-essential` graph represents a class of DAGs for a specified family of perfect interventions. A directed edge has the same direction in every member, and an undirected edge is reversible within the class. GIES records the target column indices for each regime in `metadata.interventionTargets`.
 
 ## Nodes
 

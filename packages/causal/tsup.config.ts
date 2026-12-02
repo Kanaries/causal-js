@@ -13,6 +13,7 @@ const entry = {
 export default defineConfig([
   {
     entry,
+    loader: { ".py": "text" },
     format: ["esm"],
     dts: true,
     clean: true,
@@ -23,6 +24,7 @@ export default defineConfig([
   },
   {
     entry,
+    loader: { ".py": "text" },
     format: ["cjs"],
     dts: true,
     clean: false,

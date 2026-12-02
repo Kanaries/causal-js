@@ -66,6 +66,8 @@ describe("@causal-js/web", () => {
       "gin",
       "cam-uv",
       "rcd",
+      "gies",
+      "notears",
       "direct-lingam"
     ]);
     expect(getWebAlgorithmDescriptor("pc")?.availability).toEqual([
@@ -84,6 +86,8 @@ describe("@causal-js/web", () => {
       "gin",
       "camuv",
       "rcd",
+      "gies",
+      "notears",
       "directLingam"
     ]);
   });

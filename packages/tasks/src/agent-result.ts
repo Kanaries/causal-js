@@ -85,6 +85,8 @@ export function discoveryConfiguration(
     grasp: { depth: 3, randomSeed: null, verbose: false },
     gin: { alpha: 0.05, indepTestMethod: "kci", latentLabelPrefix: "L" },
     "cam-uv": { alpha: 0.01, maxExplanatoryVars: 3, bwMethod: "mdbs", smoother: "spline", splineKnots: 6, gamMaxIterations: 25, gamTolerance: 1e-5, polynomialDegree: 3, ridgePenalty: 1e-6, nSplines: 20, psplineLambda: 0.6 },
+    gies: {},
+    notears: { lambda1: 0.1, weightThreshold: 0.3, maxIterations: 100, hTolerance: 1e-8 },
     "direct-lingam": {},
     rcd: { maxExplanatoryNum: 2, corAlpha: 0.01, indAlpha: 0.01, shapiroAlpha: 0.01, mlhsicr: false, bwMethod: "mdbs", ridgePenalty: 0 }
   };
@@ -99,6 +101,14 @@ export function discoveryConfiguration(
     "ciTest", "score", "nodeLabels", "backgroundKnowledge", "context", "contextLabel",
     "createCiTest", "superGraph", "includeGraph"
   ]);
+  if (input.algorithm === "gies") {
+    const counts = input.options.interventionTargets.map(() => 0);
+    for (const regime of input.options.regimeIndex) counts[regime]!++;
+    config["options.regimeCounts"] = JSON.stringify(counts);
+    config["options.interventionTargets"] = JSON.stringify(input.options.interventionTargets);
+    optionKeys.delete("regimeIndex");
+    optionKeys.delete("interventionTargets");
+  }
   for (const key of optionKeys) {
     const value = options[key];
     if (key === "data" || value === undefined) continue;
