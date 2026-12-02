@@ -1,6 +1,6 @@
 {
   "name": "@kanaries/causal",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "description": "Causal discovery and causal inference toolkit for JavaScript and TypeScript (Node.js & browser): PC, FCI, GES, ExactSearch, GRaSP, CD-NOD, GIN, CAM-UV, RCD, ANM, DAG/ADMG identification, backdoor adjustment, falsification, and AI-agent diagnostics.",
   "keywords": [
     "causal-discovery",

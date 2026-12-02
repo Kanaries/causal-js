@@ -6,6 +6,7 @@ import cdt from "./cdt_runner.py?raw";
 
 export const neuralDiscoveryAlgorithms = ["notears-mlp", "gran-dag", "dag-gnn", "cgnn", "sam"] as const;
 export type NeuralDiscoveryAlgorithm = (typeof neuralDiscoveryAlgorithms)[number];
+export type NeuralDiscoveryDevice = "cpu" | "cuda" | "mps";
 type Matrix = readonly (readonly number[])[];
 
 type MethodOptions =
@@ -18,7 +19,7 @@ type MethodOptions =
 export type NeuralDiscoveryOptions = MethodOptions & PythonTransportOptions & {
   data: NumericMatrix | Matrix;
   nodeLabels?: readonly string[];
-  device?: "cpu" | "cuda";
+  device?: NeuralDiscoveryDevice;
   seed?: number;
   iterations?: number;
   signal?: AbortSignal;
@@ -34,7 +35,7 @@ export interface NeuralDiscoveryResult {
   backend: "gcastle" | "cdt";
   backendVersion: string;
   seed: number;
-  device: "cpu" | "cuda";
+  device: NeuralDiscoveryDevice;
 }
 
 const commonOptions = ["algorithm", "data", "device", "seed", "nodeLabels", "iterations", "signal",
@@ -58,7 +59,10 @@ function prepare(options: NeuralDiscoveryOptions) {
   const { algorithm, data, device = "cpu", seed = 0 } = options;
   const allowed = new Set([...commonOptions, ...methodOptions[algorithm]]);
   for (const key of Object.keys(options)) if (!allowed.has(key)) invalid(`Unsupported ${algorithm} option: ${key}.`);
-  if (device !== "cpu" && device !== "cuda") invalid("device must be cpu or cuda.");
+  if (device !== "cpu" && device !== "cuda" && device !== "mps") invalid("device must be cpu, cuda or mps.");
+  if (device === "mps" && algorithm !== "sam" && algorithm !== "cgnn") {
+    throw new PythonAdapterError("neural_device_unsupported", `The gCastle backend for ${algorithm} supports CPU and CUDA.`, "Choose cpu or cuda for this algorithm.");
+  }
   if (!Number.isInteger(seed) || seed < 0 || seed > 0xffffffff) invalid("seed must be an unsigned 32-bit integer.");
   const values: Matrix = Array.isArray(data) ? data : (data as NumericMatrix)?.toArray?.();
   if (!Array.isArray(values) || values.length < 2 || !Array.isArray(values[0]) || values[0].length < 2) {
@@ -113,6 +117,8 @@ try:
     import torch
     if request["device"] == "cuda" and not torch.cuda.is_available():
         result = {"error": "cuda_unavailable"}
+    elif request["device"] == "mps" and not torch.backends.mps.is_available():
+        result = {"error": "mps_unavailable"}
     else:
         namespace = {}
         exec(${JSON.stringify(moduleSource)}, namespace)
@@ -135,6 +141,7 @@ export async function discoverNeuralGraph(options: NeuralDiscoveryOptions): Prom
   if (!response || typeof response !== "object") throw new PythonAdapterError("invalid_neural_result", "Missing neural backend response.");
   if ("error" in response) {
     if (response.error === "missing_dependency") throw new PythonAdapterError("neural_dependency_missing", `The selected Python environment could not import PyTorch and ${backend} with their dependencies.`, "Install the documented Python requirements and set pythonExecutable.");
+    if (response.error === "mps_unavailable") throw new PythonAdapterError("neural_mps_unavailable", "The selected PyTorch interpreter has no accessible MPS device.");
     if (response.error === "cuda_unavailable") throw new PythonAdapterError("neural_cuda_unavailable", "The selected PyTorch interpreter has no accessible CUDA device.");
     throw new PythonAdapterError("neural_training_failed", `${algorithm} training failed in ${backend}.`, "Check the Python package versions, data variation and training budget.");
   }

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.4.1
+
+- Added Apple GPU training with `device: "mps"` for CGNN and SAM in the Node API. All five neural estimators accept `device: "cuda"`. CPU remains the default.
+
 ## 0.4.0
 
 - Added DG-LRT for mixed tables, DirectLiNGAM, PCMCI+, and the incremental FGES engine.

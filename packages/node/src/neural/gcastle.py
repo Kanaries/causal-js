@@ -23,7 +23,7 @@ def fit(request):
     if request["device"] == "cuda" and not torch.cuda.is_available():
         raise ValueError("CUDA was requested but PyTorch cannot access a CUDA device.")
     options = {
-        "device_type": "gpu" if request["device"] == "cuda" else "cpu",
+        "device_type": {"cpu": "cpu", "cuda": "gpu"}[request["device"]],
         # Use the process's existing CUDA_VISIBLE_DEVICES selection.
         "device_ids": None,
     }

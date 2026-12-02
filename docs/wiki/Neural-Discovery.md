@@ -32,7 +32,7 @@ const fit = await discoverNeuralGraph({
 console.log(fit.graph.edges, fit.backendVersion);
 ```
 
-`data` accepts a finite numeric row matrix or a `NumericMatrix`. Keep data on the Node host running the interpreter. Select `device: "cuda"` for an accessible CUDA device. The default device is CPU and the default seed is zero. Pass an `AbortSignal` in `signal` to cancel training, or set `timeoutMs` to change the one-hour timeout. A fresh Python process imports just the selected backend on each call. The root and web entry points retain their portable algorithms.
+`data` accepts a finite numeric row matrix or a `NumericMatrix`. Keep data on the Node host running the interpreter. Select `device: "cuda"` for NVIDIA GPU training with any of the five methods. For CGNN or SAM on Apple silicon, select `device: "mps"` with an MPS-enabled PyTorch installation. The API reports `neural_mps_unavailable` or `neural_cuda_unavailable` if the selected accelerator is unavailable. gCastle 1.0.4 implements its GPU path with CUDA, so its three methods report `neural_device_unsupported` for MPS. The default device is CPU and the default seed is zero. Pass an `AbortSignal` in `signal` to cancel training, or set `timeoutMs` to change the one-hour timeout. A fresh Python process imports just the selected backend on each call. The root and web entry points retain their portable algorithms.
 
 ## Training settings
 
@@ -67,3 +67,5 @@ On a seeded 192-row, four-variable nonlinear model with three true arrows, the f
 | sam | 1 | 2 | 4553 ms |
 
 CAM-UV recovered all three directions on this dataset. Users can repeat the example with representative data, seeds and budgets before taking on the cost of neural training.
+
+To exercise the built Node entry on an Apple GPU, set `CAUSAL_JS_MPS_PYTHON` to the absolute path of the prepared Python interpreter and run `PYTORCH_ENABLE_MPS_FALLBACK=0 pnpm test:integration` from the repository. The hardware test trains both CGNN and SAM.
