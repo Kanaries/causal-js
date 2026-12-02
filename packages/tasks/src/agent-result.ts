@@ -86,6 +86,7 @@ export function discoveryConfiguration(
     gin: { alpha: 0.05, indepTestMethod: "kci", latentLabelPrefix: "L" },
     "cam-uv": { alpha: 0.01, maxExplanatoryVars: 3, bwMethod: "mdbs", smoother: "spline", splineKnots: 6, gamMaxIterations: 25, gamTolerance: 1e-5, polynomialDegree: 3, ridgePenalty: 1e-6, nSplines: 20, psplineLambda: 0.6 },
     gies: {},
+    notears: { lambda1: 0.1, weightThreshold: 0.3, maxIterations: 100, hTolerance: 1e-8 },
     "direct-lingam": {},
     rcd: { maxExplanatoryNum: 2, corAlpha: 0.01, indAlpha: 0.01, shapiroAlpha: 0.01, mlhsicr: false, bwMethod: "mdbs", ridgePenalty: 0 }
   };

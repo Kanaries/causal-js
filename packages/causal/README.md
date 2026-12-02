@@ -6,7 +6,7 @@
 
 **Causal discovery and causal inference for JavaScript and TypeScript — running natively in Node.js and the browser.**
 
-`@kanaries/causal` is the public npm package for [`causal-js`](https://github.com/Kanaries/causal-js). It provides 14 portable causal discovery algorithms (`PC`, `MVPC`, `FCI`, `CD-NOD`, `GES`, `ExactSearch`, `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `GIES`, `PCMCI+`, `ANM`), DAG/ADMG causal graph primitives, symbolic effect identification (backdoor, frontdoor, and experimental complete ID), graph falsification, bootstrap stability analysis, and structured AI-agent diagnostics — with **zero Python required** for the portable core.
+`@kanaries/causal` is the public npm package for [`causal-js`](https://github.com/Kanaries/causal-js). It provides 15 portable causal discovery algorithms (`PC`, `MVPC`, `FCI`, `CD-NOD`, `GES`, `ExactSearch`, `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `GIES`, `Linear NOTEARS`, `PCMCI+`, `ANM`), DAG/ADMG causal graph primitives, symbolic effect identification (backdoor, frontdoor, and experimental complete ID), graph falsification, bootstrap stability analysis, and structured AI-agent diagnostics — with **zero Python required** for the portable core.
 
 ---
 
@@ -96,7 +96,7 @@ Experimental **complete ID** is also available via `backend: "id"` (or `backend:
 
 ## Included Capabilities
 
-- **Discovery Algorithms**: `pc`, `mvpc`, `fci`, `cdnod`, `ges`, `exactSearch`, `grasp`, `gin`, `camuv`, `rcd`, `anm`
+- **Discovery Algorithms**: `pc`, `mvpc`, `fci`, `cdnod`, `ges`, `exactSearch`, `grasp`, `gin`, `camuv`, `rcd`, `directLingam`, `pcmciPlus`, `gies`, `notears`, `anm`
 - **CI Tests & Scores**: `FisherZTest`, `ChiSquareTest`, `GSquareTest`, `KciTest`, `MvFisherZTest`, `DSeparationTest`, `GaussianBicScore`, `BDeuScore`
 - **Structural Task Workflow** (production-scope, DAG-first): `discoverGraph`, `resolveDagForTasks`, `findAdjustmentSets`, `isAdjustmentSet`, `identifyEffect`, `falsifyGraph`, `stabilityAnalysis`
 - **AI Agent Introspection & Diagnostics**: `describeAlgorithm()`, `describeTask()`, `getDiagnosticSummary()`, and the JSON-compatible `result.agent` envelope on all six task APIs ([Agent Contract](https://github.com/Kanaries/causal-js/blob/main/docs/tasks/agent-contract.md))

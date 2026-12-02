@@ -9,6 +9,7 @@ import {
   pc,
   rcd,
   gies,
+  notears,
   directLingam,
   type AlgorithmDescriptor
 } from "@causal-js/discovery";
@@ -93,6 +94,7 @@ export const webAlgorithms = {
   camuv,
   rcd,
   gies,
+  notears,
   directLingam
 } as const;
 
@@ -106,6 +108,7 @@ const webAlgorithmImplementations: Record<string, (options: unknown) => unknown>
   "cam-uv": camuv as (options: unknown) => unknown,
   rcd: rcd as (options: unknown) => unknown,
   gies: gies as (options: unknown) => unknown,
+  notears: notears as (options: unknown) => unknown,
   "direct-lingam": directLingam as (options: unknown) => unknown
 };
 

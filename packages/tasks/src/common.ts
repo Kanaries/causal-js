@@ -31,6 +31,7 @@ import {
   pc,
   rcd,
   gies,
+  notears,
   directLingam,
   type CamuvOptions,
   type CdnodOptions,
@@ -72,6 +73,7 @@ const discoveryDefinitions = {
   "cam-uv": { fn: camuv, defaultGraphField: "graph" },
   rcd: { fn: rcd, defaultGraphField: "graph" },
   gies: { fn: gies, defaultGraphField: "graph" },
+  notears: { fn: notears, defaultGraphField: "graph" },
   "direct-lingam": { fn: directLingam, defaultGraphField: "graph" }
 } satisfies {
   [Algorithm in DiscoveryAlgorithmId]: DiscoveryDefinition<
@@ -602,6 +604,7 @@ export function rebuildDiscoveryOptions(
           regimeIndex: rowIndices.map(index => original.options.regimeIndex[index]!)
         }
       };
+    case "notears":
     case "direct-lingam":
       return { ...original, options: { ...original.options, data: resampledData } };
     case "rcd":

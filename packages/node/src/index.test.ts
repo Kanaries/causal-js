@@ -67,6 +67,7 @@ describe("@causal-js/node", () => {
       "cam-uv",
       "rcd",
       "gies",
+      "notears",
       "direct-lingam"
     ]);
     expect(getNodeAlgorithmDescriptor("pc")?.availability).toEqual([
@@ -87,6 +88,7 @@ describe("@causal-js/node", () => {
       "camuv",
       "rcd",
       "gies",
+      "notears",
       "directLingam"
     ]);
   });

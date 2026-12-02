@@ -70,7 +70,7 @@ function objectSchema(properties: Record<string, AgentJsonValue>, required: stri
 }
 
 function discoverySchema(): Schema {
-  const algorithms: DiscoveryAlgorithmId[] = ["pc", "mvpc", "fci", "ges", "cdnod", "exact-search", "grasp", "gin", "cam-uv", "rcd", "gies", "direct-lingam"];
+  const algorithms: DiscoveryAlgorithmId[] = ["pc", "mvpc", "fci", "ges", "cdnod", "exact-search", "grasp", "gin", "cam-uv", "rcd", "gies", "notears", "direct-lingam"];
   return {
     description: "Discriminated JavaScript task input. Runtime CI/score objects and callbacks require caller-side construction.",
     "x-js-call-style": "options-object",

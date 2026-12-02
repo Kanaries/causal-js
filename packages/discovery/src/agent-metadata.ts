@@ -1,6 +1,7 @@
 import type { AgentMethodMetadata, KciUnconditionalTestOptions } from "@causal-js/core";
 
 import type { GiesOptions } from "./gies";
+import type { NotearsOptions } from "./notears";
 import type { AnmOptions } from "./anm";
 import type {
   CamuvOptions, CdnodOptions, DirectLingamOptions, ExactSearchOptions, FciOptions, GesOptions,
@@ -91,6 +92,13 @@ const giesProperties = {
   interventionTargets: { type: "array", minItems: 1, items: { type: "array", uniqueItems: true, items: { type: "integer", minimum: 0 } }, description: "Perfect intervention targets by regime, indexed from zero. An empty target set denotes an observational regime." },
   regimeIndex: { type: "array", items: { type: "integer", minimum: 0 }, description: "One regime index per data row." }
 } satisfies OptionProperties<GiesOptions>;
+const notearsProperties = {
+  data, nodeLabels,
+  lambda1: { type: "number", minimum: 0, default: 0.1, description: "L1 penalty on the directed weights." },
+  weightThreshold: { type: "number", minimum: 0, default: 0.3, description: "Minimum absolute weight retained in the returned DAG." },
+  maxIterations: { type: "integer", minimum: 1, default: 100, description: "Maximum augmented-Lagrangian outer iterations." },
+  hTolerance: { type: "number", exclusiveMinimum: 0, default: 1e-8, description: "Tolerance for the continuous acyclicity constraint." }
+} satisfies OptionProperties<NotearsOptions>;
 const directLingamProperties = { data, nodeLabels } satisfies OptionProperties<DirectLingamOptions>;
 const rcdProperties = {
   data, nodeLabels, bwMethod,
@@ -135,6 +143,7 @@ const schemas: Record<string, Schema> = {
   gin: optionsSchema(ginProperties, ["data"]),
   "cam-uv": optionsSchema(camuvProperties, ["data"]),
   gies: optionsSchema(giesProperties, ["data", "interventionTargets", "regimeIndex"]),
+  notears: optionsSchema(notearsProperties, ["data"]),
   "direct-lingam": optionsSchema(directLingamProperties, ["data"]),
   rcd: optionsSchema(rcdProperties, ["data"]),
   anm: {
@@ -259,6 +268,15 @@ const details: Record<string, MethodDetails> = {
     alternatives: ["ges", "fci"],
     costProfile: "Searches local graph moves and scores parent sets. Dense undirected neighborhoods can require exponential work.",
     limitations: ["The result is an interventional essential graph. Its undirected edges can have either orientation within the class, and the representative DAG chooses one.", "The search is greedy and can stop at a local optimum."]
+  },
+  notears: {
+    summary: "Linear NOTEARS fits a weighted DAG by minimizing squared error with L1 regularization and a smooth acyclicity constraint.",
+    preconditions: [...shapePreconditions, "Supply continuous observations and choose the penalty and edge threshold for the measurement scales."],
+    assumptions: ["Observations are independently sampled from a causally sufficient acyclic linear structural equation model."],
+    notRecommendedWhen: ["Mechanisms are nonlinear, variables are discrete, or important common causes are unobserved."],
+    alternatives: ["ges", "direct-lingam", "fci"],
+    costProfile: "The matrix exponential uses repeated dense matrix multiplications, each cubic in the variable count. Total work depends on the line searches and convergence.",
+    limitations: ["Returns one estimated DAG. Observational squared loss alone does not identify every edge direction.", "Weights and selected edges depend on measurement scales, regularization, and the threshold. Optimization can fail to converge."]
   },
   "direct-lingam": {
     summary: "DirectLiNGAM for a linear non-Gaussian acyclic model, with pwling ordering and BIC-selected adaptive Lasso pruning.",

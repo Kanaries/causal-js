@@ -21,7 +21,7 @@
 Most causal discovery and causal inference libraries (`causal-learn`, `DoWhy`, `EconML`, `dagitty`) live exclusively in Python or R. **causal.js (`@kanaries/causal`)** brings principled causal analysis directly to the JavaScript and TypeScript ecosystem:
 
 - **Browser & Node.js Native (Zero-Python Core)**: Run causal discovery, conditional independence tests, score functions, causal graph operations, and symbolic effect identification directly in browsers, Web Workers, or Node.js — no Python runtime or backend server needed.
-- **14 Causal Discovery Algorithms**: Includes `PC`, `MVPC` (missing values), `FCI`, `CD-NOD`, `GES`, `ExactSearch` (DP & A*), `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `GIES`, `PCMCI+`, and pairwise `ANM`, paired with `Fisher-Z`, `Chi-square`, `G-square`, `KCI`, `Gaussian BIC`, and `BDeu`.
+- **15 Causal Discovery Algorithms**: Includes `PC`, `MVPC` (missing values), `FCI`, `CD-NOD`, `GES`, `ExactSearch` (DP & A*), `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `GIES`, `Linear NOTEARS`, `PCMCI+`, and pairwise `ANM`, paired with `Fisher-Z`, `Chi-square`, `G-square`, `KCI`, `Gaussian BIC`, and `BDeu`.
 - **DAG & ADMG Identification**: Supports backdoor adjustment sets, frontdoor witnesses, and an experimental **complete ID algorithm** (`identifyById` / `backend: "id"`) for observed DAGs and Acyclic Directed Mixed Graphs (ADMGs) with bidirected edges and bows.
 - **End-to-End Structural Workflow**: A **production-scope**, **DAG-first** task layer (`discoverGraph` → `findAdjustmentSets` → `identifyEffect` → `falsifyGraph` → `stabilityAnalysis`) with explicit contracts and no silent fallbacks.
 - **Built for AI Agents**: Every algorithm and task exposes machine-readable metadata (`describeAlgorithm()`, `describeTask()`) and returns a structured `result.agent` envelope containing diagnostics, degradations, provenance, next actions, and scoped validation evidence.
@@ -271,6 +271,7 @@ All supported discovery algorithms run portably in **Node.js and browsers** with
 | **GIN** | `gin()` | Latent-variable | Linear non-Gaussian latent cluster discovery (`hsic` / `kci`) | CPU |
 | **CAM-UV** | `camuv()` | Functional (nonlinear) | Nonlinear additive causal discovery with unobserved variables | CPU |
 | [**GIES**](docs/wiki/GIES-Algorithm.md) | `gies()` | Interventional, score-based | Interventional essential graph for known perfect intervention targets | CPU |
+| [**Linear NOTEARS**](docs/wiki/NOTEARS-Algorithm.md) | `notears()` | Continuous optimization | Sparse weighted DAG for continuous linear data | CPU |
 | [**DirectLiNGAM**](docs/wiki/DirectLiNGAM-Algorithm.md) | `directLingam()` | Functional | Weighted DAG for causally sufficient linear non-Gaussian data | CPU |
 | **RCD** | `rcd()` | Functional (LiNGAM) | Linear non-Gaussian discovery with latent confounders | CPU |
 | **ANM** | `anm()` | Pairwise functional | Pairwise causal direction evidence (`x -> y` vs `y -> x`) | CPU |
