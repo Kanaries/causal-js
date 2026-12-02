@@ -32,6 +32,9 @@ describe("discovery agent metadata", () => {
       expect(schema.additionalProperties, id).toBe(false);
       expect([...(schema.required as string[])].sort(), `${id} required options`).toEqual(interfaceKeys("./contracts.ts", name, true));
     }
+    const giesSchema = algorithmInputSchema("gies")!;
+    expect(Object.keys(properties(giesSchema)).sort()).toEqual(interfaceKeys("./gies.ts", "GiesOptions"));
+    expect([...(giesSchema.required as string[])].sort()).toEqual(interfaceKeys("./gies.ts", "GiesOptions", true));
     const anmOptions = properties(algorithmInputSchema("anm")!).options!;
     expect(Object.keys(properties(anmOptions)).sort()).toEqual(interfaceKeys("./anm.ts", "AnmOptions"));
     const kciOptions = properties(anmOptions).kci!;

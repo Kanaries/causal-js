@@ -21,7 +21,7 @@
 Most causal discovery and causal inference libraries (`causal-learn`, `DoWhy`, `EconML`, `dagitty`) live exclusively in Python or R. **causal.js (`@kanaries/causal`)** brings principled causal analysis directly to the JavaScript and TypeScript ecosystem:
 
 - **Browser & Node.js Native (Zero-Python Core)**: Run causal discovery, conditional independence tests, score functions, causal graph operations, and symbolic effect identification directly in browsers, Web Workers, or Node.js — no Python runtime or backend server needed.
-- **13 Causal Discovery Algorithms**: Includes `PC`, `MVPC` (missing values), `FCI`, `CD-NOD`, `GES`, `ExactSearch` (DP & A*), `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `PCMCI+`, and pairwise `ANM`, paired with `Fisher-Z`, `Chi-square`, `G-square`, `KCI`, `Gaussian BIC`, and `BDeu`.
+- **14 Causal Discovery Algorithms**: Includes `PC`, `MVPC` (missing values), `FCI`, `CD-NOD`, `GES`, `ExactSearch` (DP & A*), `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `GIES`, `PCMCI+`, and pairwise `ANM`, paired with `Fisher-Z`, `Chi-square`, `G-square`, `KCI`, `Gaussian BIC`, and `BDeu`.
 - **DAG & ADMG Identification**: Supports backdoor adjustment sets, frontdoor witnesses, and an experimental **complete ID algorithm** (`identifyById` / `backend: "id"`) for observed DAGs and Acyclic Directed Mixed Graphs (ADMGs) with bidirected edges and bows.
 - **End-to-End Structural Workflow**: A **production-scope**, **DAG-first** task layer (`discoverGraph` → `findAdjustmentSets` → `identifyEffect` → `falsifyGraph` → `stabilityAnalysis`) with explicit contracts and no silent fallbacks.
 - **Built for AI Agents**: Every algorithm and task exposes machine-readable metadata (`describeAlgorithm()`, `describeTask()`) and returns a structured `result.agent` envelope containing diagnostics, degradations, provenance, next actions, and scoped validation evidence.
@@ -256,7 +256,7 @@ console.log(isWebAlgorithmSupported("pc"));
 
 ## Supported Algorithms
 
-All 13 discovery algorithms run portably in **Node.js and browsers** with zero Python dependencies.
+All supported discovery algorithms run portably in **Node.js and browsers** with zero Python dependencies.
 
 | Algorithm | Function | Family | Best For / Assumptions | Worker Support |
 | --- | --- | --- | --- | --- |
@@ -270,6 +270,7 @@ All 13 discovery algorithms run portably in **Node.js and browsers** with zero P
 | **GRaSP** | `grasp()` | Permutation-based | Relaxed faithfulness causal order / CPDAG search | CPU |
 | **GIN** | `gin()` | Latent-variable | Linear non-Gaussian latent cluster discovery (`hsic` / `kci`) | CPU |
 | **CAM-UV** | `camuv()` | Functional (nonlinear) | Nonlinear additive causal discovery with unobserved variables | CPU |
+| [**GIES**](docs/wiki/GIES-Algorithm.md) | `gies()` | Interventional, score-based | Interventional essential graph for known perfect intervention targets | CPU |
 | [**DirectLiNGAM**](docs/wiki/DirectLiNGAM-Algorithm.md) | `directLingam()` | Functional | Weighted DAG for causally sufficient linear non-Gaussian data | CPU |
 | **RCD** | `rcd()` | Functional (LiNGAM) | Linear non-Gaussian discovery with latent confounders | CPU |
 | **ANM** | `anm()` | Pairwise functional | Pairwise causal direction evidence (`x -> y` vs `y -> x`) | CPU |
@@ -337,7 +338,7 @@ All capabilities are published under a single npm package (`@kanaries/causal`) w
 
 | Entry Point | Target Runtime | Included Surface |
 | --- | --- | --- |
-| `@kanaries/causal` | Node.js & Browser | Portable graph IR (DAG/CPDAG/PAG/ADMG), matrices, CI tests, scores, all 13 discovery algorithms, task workflow, complete ID, agent metadata |
+| `@kanaries/causal` | Node.js & Browser | Portable graph IR (DAG, CPDAG, interventional essential graph, PAG, ADMG), matrices, CI tests, scores, discovery algorithms, task workflow, complete ID, agent metadata |
 | `@kanaries/causal/node` | Node.js 20+ | Portable surface + Node runtime capability detection, worker helpers, and optional StatsPAI Python estimation adapter |
 | `@kanaries/causal/web` | Modern Browsers | Portable surface + Browser/WebWorker/WebGPU capability detection and browser worker helpers |
 
@@ -362,7 +363,7 @@ For full details, see [Release Status & Parity Boundaries](docs/v1-status.md), [
 ## Frequently Asked Questions
 
 ### Can I run causal discovery in the browser without Python?
-Yes. The root `@kanaries/causal` and browser `@kanaries/causal/web` entry points are 100% JavaScript/TypeScript with zero Python or native binary dependencies. All 13 discovery algorithms, conditional independence tests, graph primitives, and symbolic identification (including complete ID) run directly in the browser or Web Workers.
+Yes. The root `@kanaries/causal` and browser `@kanaries/causal/web` entry points are 100% JavaScript/TypeScript with zero Python or native binary dependencies. All supported discovery algorithms, conditional independence tests, graph primitives, and symbolic identification (including complete ID) run directly in the browser or Web Workers.
 
 ### How does `causal.js` compare to Python's `causal-learn` and `DoWhy`?
 `causal.js` implements many of the core discovery algorithms popularized by `causal-learn` (`PC`, `MVPC`, `FCI`, `CD-NOD`, `GES`, `ExactSearch`, `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `ANM`), adds time-series discovery with `PCMCI+`, and provides a `DoWhy`-style structural workflow (discovery → adjustment/identification → falsification → stability) natively in TypeScript, plus Shpitser–Pearl complete ID for ADMGs and structured AI-agent contracts. Unlike `DoWhy`, `causal.js` keeps its core pure JavaScript/TypeScript and scopes numerical estimation to an explicit, opt-in Node.js StatsPAI adapter.

@@ -1,5 +1,6 @@
 import type { AgentMethodMetadata, KciUnconditionalTestOptions } from "@causal-js/core";
 
+import type { GiesOptions } from "./gies";
 import type { AnmOptions } from "./anm";
 import type {
   CamuvOptions, CdnodOptions, DirectLingamOptions, ExactSearchOptions, FciOptions, GesOptions,
@@ -85,6 +86,11 @@ const camuvProperties = {
   polynomialDegree: { type: "integer", minimum: 1, default: 3 },
   ridgePenalty: { type: "number", minimum: 0, default: 0.000001 }
 } satisfies OptionProperties<CamuvOptions>;
+const giesProperties = {
+  data, nodeLabels,
+  interventionTargets: { type: "array", minItems: 1, items: { type: "array", uniqueItems: true, items: { type: "integer", minimum: 0 } }, description: "Perfect intervention targets by regime, indexed from zero. An empty target set denotes an observational regime." },
+  regimeIndex: { type: "array", items: { type: "integer", minimum: 0 }, description: "One regime index per data row." }
+} satisfies OptionProperties<GiesOptions>;
 const directLingamProperties = { data, nodeLabels } satisfies OptionProperties<DirectLingamOptions>;
 const rcdProperties = {
   data, nodeLabels, bwMethod,
@@ -128,6 +134,7 @@ const schemas: Record<string, Schema> = {
   grasp: optionsSchema(graspProperties, ["data", "score"]),
   gin: optionsSchema(ginProperties, ["data"]),
   "cam-uv": optionsSchema(camuvProperties, ["data"]),
+  gies: optionsSchema(giesProperties, ["data", "interventionTargets", "regimeIndex"]),
   "direct-lingam": optionsSchema(directLingamProperties, ["data"]),
   rcd: optionsSchema(rcdProperties, ["data"]),
   anm: {
@@ -243,6 +250,15 @@ const details: Record<string, MethodDetails> = {
     alternatives: ["fci", "rcd", "gin"],
     costProfile: "Enumerates candidate explanatory subsets and repeatedly fits additive regressions; kernel dependence tests require O(n^2) sample memory.",
     limitations: ["Portable spline/pspline/polynomial regression approximates the upstream GAM behavior; smoothers are not numerically interchangeable.", "Confounded-pair hints do not uniquely identify a latent graph or causal effect."]
+  },
+  gies: {
+    summary: "Greedy interventional equivalence search for linear Gaussian data under known perfect interventions.",
+    preconditions: [...shapePreconditions, "Align each row to a regime and provide the targeted columns for every regime. Each variable must be untargeted in at least one sampled regime."],
+    assumptions: ["Regimes share a causally sufficient acyclic linear Gaussian model with invariant mechanisms for nontargeted variables and independent samples."],
+    notRecommendedWhen: ["Intervention targets are unknown, interventions are soft, or latent confounding is present."],
+    alternatives: ["ges", "fci"],
+    costProfile: "Searches local graph moves and scores parent sets. Dense undirected neighborhoods can require exponential work.",
+    limitations: ["The result is an interventional essential graph. Its undirected edges can have either orientation within the class, and the representative DAG chooses one.", "The search is greedy and can stop at a local optimum."]
   },
   "direct-lingam": {
     summary: "DirectLiNGAM for a linear non-Gaussian acyclic model, with pwling ordering and BIC-selected adaptive Lasso pruning.",

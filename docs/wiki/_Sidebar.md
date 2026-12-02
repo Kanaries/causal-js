@@ -13,6 +13,7 @@
 - [GRaSP](https://github.com/Kanaries/causal-js/wiki/GRaSP-Algorithm)
 - [GIN](https://github.com/Kanaries/causal-js/wiki/GIN-Algorithm)
 - [CAM-UV](https://github.com/Kanaries/causal-js/wiki/CAM-UV-Algorithm)
+- [GIES](https://github.com/Kanaries/causal-js/wiki/GIES-Algorithm)
 - [DirectLiNGAM](https://github.com/Kanaries/causal-js/wiki/DirectLiNGAM-Algorithm)
 - [RCD](https://github.com/Kanaries/causal-js/wiki/RCD-Algorithm)
 - [Pairwise ANM](https://github.com/Kanaries/causal-js/wiki/ANM-Algorithm)

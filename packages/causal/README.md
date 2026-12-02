@@ -6,7 +6,7 @@
 
 **Causal discovery and causal inference for JavaScript and TypeScript — running natively in Node.js and the browser.**
 
-`@kanaries/causal` is the public npm package for [`causal-js`](https://github.com/Kanaries/causal-js). It provides 13 portable causal discovery algorithms (`PC`, `MVPC`, `FCI`, `CD-NOD`, `GES`, `ExactSearch`, `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `PCMCI+`, `ANM`), DAG/ADMG causal graph primitives, symbolic effect identification (backdoor, frontdoor, and experimental complete ID), graph falsification, bootstrap stability analysis, and structured AI-agent diagnostics — with **zero Python required** for the portable core.
+`@kanaries/causal` is the public npm package for [`causal-js`](https://github.com/Kanaries/causal-js). It provides 14 portable causal discovery algorithms (`PC`, `MVPC`, `FCI`, `CD-NOD`, `GES`, `ExactSearch`, `GRaSP`, `GIN`, `CAM-UV`, `RCD`, `DirectLiNGAM`, `GIES`, `PCMCI+`, `ANM`), DAG/ADMG causal graph primitives, symbolic effect identification (backdoor, frontdoor, and experimental complete ID), graph falsification, bootstrap stability analysis, and structured AI-agent diagnostics — with **zero Python required** for the portable core.
 
 ---
 
@@ -27,7 +27,7 @@ Upgrading from `0.2.x`? See the [0.3.0 migration notes](https://github.com/Kanar
 
 | Entry Point | Target Runtime | Purpose |
 | --- | --- | --- |
-| `@kanaries/causal` | Node.js & Browser | Portable causal discovery algorithms, graph IR (DAG/CPDAG/PAG/ADMG), CI tests, scores, DAG-first task workflow, complete ID, and AI-agent metadata |
+| `@kanaries/causal` | Node.js & Browser | Portable causal discovery algorithms, graph IR (DAG, CPDAG, interventional essential graph, PAG, ADMG), CI tests, scores, DAG-first task workflow, complete ID, and AI-agent metadata |
 | `@kanaries/causal/node` | Node.js 20+ | Portable surface + Node runtime capability & worker helpers + optional StatsPAI Python estimation adapter |
 | `@kanaries/causal/web` | Modern Browsers | Portable surface + Browser/WebWorker/WebGPU capability & worker helpers |
 

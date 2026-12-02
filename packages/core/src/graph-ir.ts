@@ -17,6 +17,7 @@ export const EDGE_ENDPOINT_CODE = {
 export const GRAPH_KIND = {
   admg: "admg",
   cpdag: "cpdag",
+  interventionalEssential: "interventional-essential",
   dag: "dag",
   generic: "generic",
   pag: "pag"
@@ -282,6 +283,7 @@ function allowsPattern(kind: GraphKind, pattern: GraphEdgePattern): boolean {
   switch (kind) {
     case GRAPH_KIND.dag:
       return pattern === GRAPH_EDGE_PATTERN.directed;
+    case GRAPH_KIND.interventionalEssential:
     case GRAPH_KIND.cpdag:
       return pattern === GRAPH_EDGE_PATTERN.directed || pattern === GRAPH_EDGE_PATTERN.undirected;
     case GRAPH_KIND.pag:
@@ -1383,6 +1385,7 @@ export class GraphIR {
     if (
       this.kind === GRAPH_KIND.dag ||
       this.kind === GRAPH_KIND.cpdag ||
+      this.kind === GRAPH_KIND.interventionalEssential ||
       this.kind === GRAPH_KIND.admg ||
       this.kind === GRAPH_KIND.pag
     ) {
@@ -1390,6 +1393,16 @@ export class GraphIR {
         issues.push({
           code: "directed-cycle",
           message: `Graph kind ${this.kind} does not allow directed cycles.`,
+          graphKind: this.kind
+        });
+      }
+    }
+
+    if (this.kind === GRAPH_KIND.interventionalEssential && !issues.some(issue => issue.code === "directed-cycle")) {
+      if (hasPartiallyDirectedCycle(this)) {
+        issues.push({
+          code: "semi-directed-cycle",
+          message: "An interventional essential graph cannot contain a partially directed cycle.",
           graphKind: this.kind
         });
       }
@@ -1498,9 +1511,30 @@ function edgeMetadataMatches(
   return shallowEqualMetadata(left, right);
 }
 
+// A chain graph may have wholly undirected cycles. A cycle is forbidden if
+// it contains an arrow whose head can reach its tail along arrows or lines.
+function hasPartiallyDirectedCycle(graph: GraphIR): boolean {
+  const reachableByEdge = new Map(graph.getNodeIds().map(id => [
+    id, [...graph.getChildIds(id), ...graph.getNeighborIds(id)]
+  ]));
+  return graph.getDirectedEdgePairs().some(({ from, to }) => {
+    const seen = new Set([to]);
+    const pending = [to];
+    while (pending.length) {
+      for (const next of reachableByEdge.get(pending.pop()!)!) {
+        if (next === from) return true;
+        if (seen.has(next)) continue;
+        seen.add(next);
+        pending.push(next);
+      }
+    }
+    return false;
+  });
+}
+
 export function pdagToDag(cpdag: GraphIR): GraphIR {
   const kind = cpdag.getKind();
-  if (kind !== GRAPH_KIND.cpdag && kind !== GRAPH_KIND.generic) {
+  if (kind !== GRAPH_KIND.cpdag && kind !== GRAPH_KIND.interventionalEssential && kind !== GRAPH_KIND.generic) {
     throw new Error(`PDAG to DAG conversion requires a CPDAG-like graph, received ${kind}.`);
   }
 

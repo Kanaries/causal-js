@@ -31,6 +31,7 @@ Save the JavaScript block from any method page as an `.mjs` file in that directo
 | [GRaSP](https://github.com/Kanaries/causal-js/wiki/GRaSP-Algorithm) | `grasp()` | Search variable orders for a sparse independence map. |
 | [GIN](https://github.com/Kanaries/causal-js/wiki/GIN-Algorithm) | `gin()` | Recover measurement clusters and latent structure in a linear non-Gaussian model. |
 | [CAM-UV](https://github.com/Kanaries/causal-js/wiki/CAM-UV-Algorithm) | `camuv()` | Learn directed structure and unresolved pairs in a nonlinear additive model with unobserved variables. |
+| [GIES](https://github.com/Kanaries/causal-js/wiki/GIES-Algorithm) | `gies()` | Interventional essential graph for known perfect intervention targets. |
 | [DirectLiNGAM](https://github.com/Kanaries/causal-js/wiki/DirectLiNGAM-Algorithm) | `directLingam()` | Estimate an ordered, sparse weighted DAG for a linear non-Gaussian model. |
 | [RCD](https://github.com/Kanaries/causal-js/wiki/RCD-Algorithm) | `rcd()` | Find linear non-Gaussian causal structure and flag possible latent confounding. |
 | [Pairwise ANM](https://github.com/Kanaries/causal-js/wiki/ANM-Algorithm) | `anm()` | Compare the two possible directions using additive-noise regressions. |

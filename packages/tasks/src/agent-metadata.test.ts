@@ -30,7 +30,8 @@ describe("task agent metadata", () => {
 
   it("uses the algorithm option schemas in the discovery task discriminator", () => {
     const variants = taskInputSchema("discoverGraph").oneOf as Array<{ properties: { algorithm: { const: string }; options: object } }>;
-    expect(variants).toHaveLength(11);
+    expect(variants.map(v => v.properties.algorithm.const)).toContain("gies");
+    expect(variants).toHaveLength(12);
     for (const variant of variants) {
       expect(variant.properties.options).toEqual(algorithmInputSchema(variant.properties.algorithm.const));
     }

@@ -11,6 +11,7 @@ import type {
 import type {
   CamuvOptions,
   CdnodOptions,
+  GiesOptions,
   DirectLingamOptions,
   ExactSearchOptions,
   FciOptions,
@@ -34,6 +35,7 @@ export type DiscoveryAlgorithmId =
   | "gin"
   | "cam-uv"
   | "rcd"
+  | "gies"
   | "direct-lingam";
 
 export type DiscoveryOptionsByAlgorithm = {
@@ -47,6 +49,7 @@ export type DiscoveryOptionsByAlgorithm = {
   gin: GinOptions;
   "cam-uv": CamuvOptions;
   rcd: RcdOptions;
+  gies: GiesOptions;
   "direct-lingam": DirectLingamOptions;
 };
 

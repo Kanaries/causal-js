@@ -140,6 +140,17 @@ describe("GraphIR", () => {
     expect(classifyEdge(EDGE_ENDPOINT.none, EDGE_ENDPOINT.none)).toBe("absent");
   });
 
+  it("distinguishes undirected from partially directed cycles in an interventional essential graph", () => {
+    const graph = new GraphIR({ kind: GRAPH_KIND.interventionalEssential, nodes: ["A", "B", "C"].map(id => ({ id })) });
+    graph.addUndirectedEdge("A", "B");
+    graph.addUndirectedEdge("B", "C");
+    graph.addUndirectedEdge("C", "A");
+    expect(graph.validate().valid).toBe(true);
+    expect(pdagToDag(graph).getDirectedEdgePairs()).toHaveLength(3);
+    graph.setEdge("A", "B", EDGE_ENDPOINT.tail, EDGE_ENDPOINT.arrow);
+    expect(graph.validate().issues.map(issue => issue.code)).toContain("semi-directed-cycle");
+  });
+
   it("shares DAG and CPDAG conversions through the core graph layer", () => {
     const dag = new GraphIR({
       kind: GRAPH_KIND.dag,
